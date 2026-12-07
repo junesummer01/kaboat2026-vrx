@@ -6,6 +6,26 @@ A three-thruster WAM-V runs the seven-segment KABOAT composite mission from the 
 Decision, guidance, control and thrust allocation live in **one Simulink model with a single Stateflow chart**; ROS 2 Python nodes only do perception and publish commands.
 Obstacle avoidance uses our KABOAT2026 competition arc-bank node (unmodified copy) and is given **only the final goal point** — no pre-planned path.
 
+## Quick start
+
+Requires WSL2 Ubuntu 22.04 with ROS 2 Humble, Gazebo Garden and VRX built in `~/vrx_ws`, and Windows MATLAB R2024b with Simulink, Stateflow and ROS Toolbox. Both sides use the same repo folder. Full setup: [6. Usage](#6-usage).
+
+**1. WSL terminal** — start the world, boat, perception nodes and Rviz2:
+```bash
+cd /mnt/c/path/to/KABOAT2026-VRX
+bash run_all.sh            # wait for "준비 완료" (ready). Options: norviz | headless
+```
+
+**2. Windows MATLAB** — run the mission:
+```matlab
+cd 'C:\path\to\KABOAT2026-VRX'
+setup
+open_system('simulink/TP_auto')    % press Run; the GCS opens and the model stops itself 10 s after Done
+```
+Headless instead: `S = run_trial(900, 0); plot_run;`
+
+**3. Stop** (WSL): `Ctrl+C` in the `run_all.sh` terminal, or `bash stop.sh`.
+
 > **TL;DR**
 > A pre-planned serpentine path finished the obstacle field in **486 s** with heading RMS **5.1°**, but it knew the path in advance, which the task forbids.
 > Swapping in the goal-only arc-bank node first deadlocked (the 0.07 m geofence rope is invisible to the lidar height cut) and then breached the fence (**80.1 %** inside).
@@ -262,6 +282,26 @@ Left out: other run logs, the full-mission screen recording (906 MB, over GitHub
 추진기 3개(선미 2 + 선수 1)를 단 WAM-V가 Gazebo/VRX에서 KABOAT 종합임무 일곱 구간을 출발선부터 종료 게이트까지 사람 손 없이 한 번에 돈다.
 판단·유도·제어·추력배분은 **Simulink 모델 하나와 Stateflow 차트 하나**에 있고, ROS 2 파이썬 노드는 인지와 지령 발행만 한다.
 장애물 회피는 KABOAT2026 대회용 아크뱅크 노드(원본 사본, 수정 없음)를 쓰며, **최종점 하나만** 준다. 미리 짠 경로는 없다.
+
+### 빠른 실행
+
+필요한 것: WSL2 Ubuntu 22.04 + ROS 2 Humble + Gazebo Garden + `~/vrx_ws`에 빌드한 VRX, Windows MATLAB R2024b + Simulink·Stateflow·ROS Toolbox. 두 쪽이 같은 레포 폴더를 쓴다. 자세한 설치는 아래 [6. 사용법](#6-사용법).
+
+**1. WSL 터미널** — 월드, 배, 인지 노드, Rviz2 띄우기:
+```bash
+cd /mnt/c/경로/KABOAT2026-VRX
+bash run_all.sh            # "준비 완료"가 찍힐 때까지 기다림. 옵션: norviz | headless
+```
+
+**2. Windows MATLAB** — 임무 실행:
+```matlab
+cd 'C:\경로\KABOAT2026-VRX'
+setup
+open_system('simulink/TP_auto')    % Run 버튼. GCS가 뜨고, Done 10초 뒤 스스로 멈춤
+```
+GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
+
+**3. 끄기** (WSL): `run_all.sh` 터미널에서 `Ctrl+C`, 또는 `bash stop.sh`.
 
 > **요약**
 > 지그재그 경로를 미리 짜 둔 방식은 장애물 구간을 포함해 **486 s**, 선수각 RMS **5.1°**로 완주했지만, 경로를 미리 알아 과제 조건에 어긋난다.
