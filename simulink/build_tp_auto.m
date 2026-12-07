@@ -269,7 +269,7 @@ function addMission(m, pos)
     pars = {'T_wait', 'GATE_NE', 'WP1_HOLD', 'WP2_HOLD', 'BAY_E', 'DOCK_LOOK', 'DOCK_STAGE_N', ...
             'DOCK_IN_N', 'DOCK_PSI', 'DOCK_HOLD_T', 'DOCK_TARGET_COLOR', 'DOCK_TARGET_SHAPE', ...
             'SEARCH_NEC', 'SEARCH_LOOK', 'SEARCH_ANGLE', 'OBS_ENTRY', 'OBS_GOAL', 'GOAL_END', ...
-            'HOLD_R', 'HOLD_U', 'HOLD_T', 'APPR_R', 'DOCK_EXIT', 'DOCK_VIA', 'WP2_VIA', 'GEOFENCE'};
+            'HOLD_R', 'HOLD_U', 'HOLD_T', 'APPR_R', 'DOCK_EXIT', 'DOCK_VIA', 'WP2_VIA', 'GEOFENCE', 'OBS_DETOUR'};
     for k = 1:numel(ins)
         d = Stateflow.Data(ch); d.Name = ins{k}; d.Scope = 'Input'; d.DataType = 'double';
         if strcmp(ins{k}, 'pl'), d.Props.Array.Size = '6'; else, d.Props.Array.Size = '1'; end
@@ -441,7 +441,7 @@ function addMission(m, pos)
         'WP2Hold', 'ObsEntry', '[t - t0 > HOLD_T || t - tE > 60]'
         'ObsEntry', 'Obstacle', ['[' D ' < 2.0 || y_n < OBS_ENTRY(2)]']
         'Obstacle', 'Goal', ['[' D ' < 3.0 || y_n < OBS_GOAL(2) + 0.5]']
-        'Obstacle', 'ObsDetour', '[t - tE > 3 && ((vfh_oa > 0.5 && (x_n < GEOFENCE(1) + 4 || x_n > GEOFENCE(2) - 4)) || t - t0 > 20)]'
+        'Obstacle', 'ObsDetour', '[OBS_DETOUR > 0.5 && t - tE > 3 && ((vfh_oa > 0.5 && (x_n < GEOFENCE(1) + 4 || x_n > GEOFENCE(2) - 4)) || t - t0 > 20)]'
         'ObsDetour', 'Goal', '[hypot(OBS_GOAL(1) - x_n, OBS_GOAL(2) - y_n) < 3.0 || y_n < OBS_GOAL(2) + 0.5]'
         'ObsDetour', 'Obstacle', ['[t - tE > 5 && ((vfh_oa < 0.5 && hypot(OBS_GOAL(1) - x_n, OBS_GOAL(2) - y_n) < dh - 1) || ' D ' < 4 || t - tE > 60)]']
         'Goal', 'Done', ['[' D ' < APPR_R]']};

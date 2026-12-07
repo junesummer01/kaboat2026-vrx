@@ -29,12 +29,13 @@ Headless instead: `S = run_trial(900, 0); plot_run;`
 > **TL;DR**
 > A pre-planned serpentine path finished the obstacle field in **486 s** with heading RMS **5.1°**, but it knew the path in advance, which the task forbids.
 > Swapping in the goal-only arc-bank node first deadlocked (the 0.07 m geofence rope is invisible to the lidar height cut) and then breached the fence (**80.1 %** inside).
-> Injecting virtual fence points and adding a Bug-2 style `ObsDetour` state gave three clean full runs (one from a fresh clone): **517–536 s**, **100 %** inside the fence, correct dock bay, both station-keeping holds passed.
-> Cost: heading RMS rose from **5.1° to 14.3–23.2°**, and the run is 67–86 s slower than the 450 s full-score target.
+> Injecting virtual fence points and adding a Bug-2 style `ObsDetour` state (a temporary goal when stuck) gave three clean runs: **517–536 s**, **100 %** inside the fence.
+> Lengthening the arc look-ahead from 4.5 m to **10.8 m** (5 → 12 s) made the detour unnecessary: three runs crossed the obstacle field with **only the entry and exit points** (86–91 s, 30 % faster than with the detour), **100 %** inside the fence. The two clean full runs took **461.3 s and 485.9 s** with heading RMS **9.9–11.1°**.
+> Open issues: heading RMS is still about 2× the 5° limit, 461 s is still above the 450 s full-score target, and one of the three runs (E10) failed docking for a reason not yet found.
 
-![Track of the final run](docs/results/run_20261203_221808_track.png)
+![Track of the final run](docs/results/run_20261208_002109_track.png)
 
-*Run `221808`. Color = active Stateflow state id. Yellow bars = 22 m barriers, red box = geofence, star = exit-gate goal. Axis labels are Korean (동 = East, 북 = North).*
+*Run E12 (`20261208_002109`), no detour. Color = active Stateflow state id. Yellow bars = 22 m barriers, red box = geofence, star = exit-gate goal. Axis labels are Korean (동 = East, 북 = North).*
 
 ---
 
@@ -85,7 +86,7 @@ The WAM-V model is generated from the VRX xacro plus our bow-thruster and sensor
 | `viz_node.py`, `release_node.py` | WSL | Rviz markers (view only); release the boat on first thrust |
 | `Navigation` | Simulink | GPS → N/E, ENU → NED |
 | `Perception` | Simulink | Subscribe and mark each topic stale after 0.6 s |
-| `Mission` | Simulink | **One Stateflow chart, 23 states**; bay selection (`pick_bay`) and detour point (`detour_pt`) are chart functions |
+| `Mission` | Simulink | **One Stateflow chart, 23 states**; bay selection (`pick_bay`) and detour point (`detour_pt`, used only with `OBS_DETOUR = 1`) are chart functions |
 | `Guidance` | Simulink | LOS (gates), approach, station keeping, sideways docking, loiter vector field (buoys), arc-command following + geofence guard (obstacles) |
 | `Control` | Simulink | Heading PD, surge PI, sway PI (structure from our KABOAT2026 model) |
 | `Allocation` | Simulink | Heading-priority allocation to 3 thrusters |
@@ -98,22 +99,25 @@ Why the competition arc-bank node:
 - It is our own tested code, so the adapter can wrap it without modifying it.
 - Its output (speed + absolute heading) matches the Simulink mode-3 interface we already had.
 
-Every cycle the node rolls out 21 constant-turn-rate arcs for 5 s, rejects arcs that hit lidar clusters, and picks the arc that makes the most goal progress with clearance. Simulink tracks the commanded heading and speed.
+Every cycle the node rolls out 21 constant-turn-rate arcs for 12 s (10.8 m at 0.9 m/s), rejects arcs that hit lidar clusters, and picks the arc that makes the most goal progress with clearance. Simulink tracks the commanded heading and speed.
 
-Two additions make it work in this world:
+Additions for this world:
 
 | Addition | Where | Why |
 |---|---|---|
 | Virtual fence points | `arc_avoidance.py` | The rope is 0.07 m thick and 0.3 m above water, so the node's height cut removes it. The adapter adds points along the known rope line (0.3 m spacing, within 20 m) to the cloud. The fence is competition information, not a path. |
-| `ObsDetour` state (Bug-2 style) | Stateflow | A 22 m barrier next to the fence forms a concave pocket (local minimum). Entered when the goal is blocked within 4 m of the fence, or after 20 s without 1 m of progress. Gives a temporary goal perpendicular to the goal direction, on the side with more room inside the fence, computed online from position, goal and fence. Exits when the goal direction is clear and closer than at detour start. |
+| Longer look-ahead | `arc_avoidance.py` | A 22 m barrier next to the fence forms a concave pocket (local minimum). With 4.5 m arcs, the path into the pocket looked safe and pointed at the goal, so the boat entered, got blocked, backed out and re-entered. With 10.8 m arcs (about half a barrier), arcs into the pocket already hit the barrier or fence and are rejected before the boat commits. A straight run to the goal is likewise only taken when 10.8 m ahead is clear. |
+| `ObsDetour` state (Bug-2 style), **off by default** | Stateflow | Used in E7–E9 with 5 s arcs; `OBS_DETOUR = 1` in `setup.m` turns it back on. Entered when the goal is blocked within 4 m of the fence, or after 20 s without 1 m of progress. Gives a temporary goal perpendicular to the goal direction, on the side with more room inside the fence, computed online. Exits when the goal direction is clear and closer than at detour start. |
 | Fence guard | Simulink `Guidance` | Within 1 m of the fence or outside it, steer back toward the interior at ≤ 0.4 m/s. |
 
 | Arc-node parameter | Value | Note |
 |---|---|---|
 | `robot.max_speed_m_s` | 0.9 | = `U_OBS` in `setup.m` |
-| `robot.max_yaw_rate_deg_s` | 20 | WAM-V turn rate |
+| `robot.max_yaw_rate_deg_s` | 12 (was 20) | keeps rate × horizon = 144°, below the node's 150° guard and the 180° wrap in its scoring |
 | `robot.safety_radius_m` | 2.0 | half beam 1.23 m + 0.77 m margin; narrowest neck half-width 4.05 m |
-| `plan.sim_time_sec` / `sim_steps` | 5.0 / 25 | longer horizon for a large hull |
+| `plan.sim_time_sec` / `sim_steps` | 12.0 / 60 (was 5.0 / 25) | arc length 10.8 m |
+| `plan.cmd_horizon_sec` | 5.0 | commanded heading uses rate × 5 s (≤ 60°), so commands stay small |
+| `plan.clearance_weight` | 1.0 (was 0.5) | prefer arcs with more room: stays mid-channel, away from corners |
 | `lidar.min_height_m` / `max_height_m` | −1.45 / 1.0 | lidar is 1.78 m above water |
 | `lidar.ignore_radius_m` | 2.2 | own hull |
 | others | competition defaults | not tuned |
@@ -124,9 +128,13 @@ All other mission constants (course points, speeds, gains) are in [`setup.m`](se
 
 The GCS window ([`simulink/gcs_auto.m`](simulink/gcs_auto.m)) opens with the model. Left: satellite map with the course, track (yellow), hull and heading line (cyan/red), current target (magenta ×), and a header with the active Stateflow state, segment, time, heading, speed and thrust. Right: four live plots (D4 heading, D5 surge, D6 sway, D7 position; command dashed, actual solid), each titled with the running RMS against the course limit.
 
-![GCS during the obstacle detour](docs/gcs/gcs_obstacle.png)
+![GCS in the obstacle field, E12](docs/gcs/gcs_obstacle_e12.png)
 
-*Run E8 at t = 455 s, state `ObsDetour`: the magenta × is the temporary detour goal computed online. Rendered from the saved log with `tools/gcs_replay.m`; the live window looks the same. Labels are Korean (선수각 = heading, 속력 = speed, 추력 = thrust, 기준 = limit).*
+*Run E12 at t = 420 s, state `Obstacle`, no detour: the magenta × is the exit-gate goal, the only point given. Rendered from the saved log with `tools/gcs_replay.m`; the live window looks the same. Labels are Korean (선수각 = heading, 속력 = speed, 추력 = thrust, 기준 = limit).*
+
+![GCS during the obstacle detour, E8](docs/gcs/gcs_obstacle.png)
+
+*Earlier configuration, run E8 at t = 455 s, state `ObsDetour`: here the magenta × is a temporary detour goal computed online.*
 
 ## 4. Baselines
 
@@ -134,11 +142,12 @@ The GCS window ([`simulink/gcs_auto.m`](simulink/gcs_auto.m)) opens with the mod
 |---|---|---|
 | Pre-planned waypoints through the barrier necks | Path following (LOS) | Ours, first version; **violates** "path not known in advance" |
 | Arc-bank node alone (goal only) | Reactive local planner | Our KABOAT2026 code, unmodified copy in `ros2/tp_perception/kaboat2026/` |
-| **Arc-bank + fence points + `ObsDetour`** | Reactive + Bug-2 supervisor | This repo |
+| Arc-bank (5 s arcs) + fence points + `ObsDetour` | Reactive + Bug-2 supervisor | This repo, `OBS_DETOUR = 1` and the old arc parameters |
+| **Arc-bank (12 s arcs) + fence points** | Reactive, goal only | This repo, default |
 
 ## 5. Experiments and results
 
-All runs: full mission from the start line, `run_trial(900, 0)`, real-time factor ≈ 1, target placard red triangle (east bay = bay 3). Metrics come from `tp_summary.m` on the saved logs.
+All runs: full mission from the start line, `run_trial(900, 0)` (E10–E12: `run_trial(900, 1)` with GCS, screen-recorded), real-time factor ≈ 1, target placard red triangle (east bay = bay 3). Metrics come from `tp_summary.m` on the saved logs.
 
 ### Experiment path
 
@@ -150,46 +159,57 @@ All runs: full mission from the start line, `run_trial(900, 0)`, real-time facto
 | E4 | `200735` | Arc node, Simulink subscribes `/vfh/command` (Twist) | Aborted at start: Simulink bus field-count error → adapter relays it as Vector3 `/tp/vfh` |
 | E5 | (no log) | Arc node via relay | Deadlock in front of the third barrier: rope not in cloud → **virtual fence points** |
 | E6 | `203122` | + fence points | Done, but fence inside **80.1 %** (oscillated in a pocket, guard disabled outside) → **`ObsDetour` + stronger guard** |
-| **E7** | **`204741`** | **+ `ObsDetour`, guard** | **Done in 521.8 s, fence 100 %** |
-| **E8** | **`221808`** | **Repeat of E7** | **Done in 517.3 s, fence 100 %** |
-| **E9** | **`20261207_170018`** | **Fresh `git clone` of this repo, stack and model started from the clone** | **Done in 536.2 s, fence 100 %** |
+| E7 | `204741` | + `ObsDetour`, guard | Done in 521.8 s, fence 100 % |
+| E8 | `221808` | Repeat of E7 | Done in 517.3 s, fence 100 % |
+| E9 | `20261207_170018` | Fresh `git clone` of this repo, stack and model started from the clone | Done in 536.2 s, fence 100 % |
+| E10 | `20261207_234156` | `ObsDetour` off; arcs 12 s / 12°/s, command horizon 5 s, clearance weight 1.0 | Obstacle field crossed with **no detour** (91.1 s), fence 100 %; but **docking failed**: `DockAlign` and `DockIn` each ran into their 60 s timeout and the boat never reached the bay. Only obstacle-segment settings changed; cause not found |
+| **E11** | **`20261208_000251`** | **Repeat of E10** | **Done in 485.9 s, no detour, fence 100 %, docking correct** |
+| **E12** | **`20261208_002109`** | **Repeat of E10** | **Done in 461.3 s, no detour, fence 100 %, docking correct** |
 
 ### Final results
 
-| Metric | E3 waypoints (baseline) | E6 arc + fence pts | **E7 final** | **E8 final** | **E9 final (clone)** |
-|---|---|---|---|---|---|
-| Path known in advance | yes | no | **no** | **no** | **no** |
-| Run time [s] ↓ | 486.2 | 504.3 | **521.8** | **517.3** | **536.2** |
-| Inside geofence [%] ↑ | 100 | 80.1 | **100** | **100** | **100** |
-| Dock bay | 3 (correct) | 3 | **3** | **3** | **3** |
-| WP1 / WP2 hold (≤ 0.1 m/s in 5 m) [s] ↑ | 17.2 / 6.6 | 20.5 / 6.5 | **27.5 / 6.5** | **27.8 / 6.7** | **9.5 / 6.6** |
-| Sideways docking: max heading error / max \|u\| / time \|v\| > 0.3 | 0.7° / 0.07 / 17.8 s | 0.7° / 0.06 / 16.0 s | **0.7° / 0.06 / 16.8 s** | **0.7° / 0.07 / 16.3 s** | **0.8° / 0.06 / 18.2 s** |
-| Heading RMS [deg] ↓ | 5.06 | 35.77 | **15.94** | **14.28** | **23.19** |
-| Surge RMS [m/s] ↓ | 0.036 | 0.090 | **0.054** | **0.053** | **0.068** |
-| Sway RMS, docking [m/s] ↓ | 0.028 | 0.028 | **0.027** | **0.032** | **0.029** |
-| Position RMS, holding [m] ↓ | 0.41 | 0.38 | **0.42** | **0.40** | **0.42** |
+| Metric | E3 waypoints (baseline) | E6 arc + fence pts | E8 detour | E9 detour (clone) | E10 long arcs | **E11 final** | **E12 final** |
+|---|---|---|---|---|---|---|---|
+| Path known in advance | yes | no | no | no | no | **no** | **no** |
+| Points given in the obstacle field | full path | entry + exit | entry + exit + 1 temporary | entry + exit + 1 temporary | entry + exit | **entry + exit** | **entry + exit** |
+| Run time [s] ↓ | 486.2 | 504.3 | 517.3 | 536.2 | 627.1 | **485.9** | **461.3** |
+| Obstacle segment (`Obstacle` → `Goal`) [s] ↓ | 115.9 | 123.2 | 130.8 | 137.2 | 91.1 | **89.4** | **86.5** |
+| Inside geofence [%] ↑ | 100 | 80.1 | 100 | 100 | 100 | **100** | **100** |
+| Dock bay | 3 (correct) | 3 | 3 | 3 | not reached | **3** | **3** |
+| WP1 / WP2 hold (≤ 0.1 m/s in 5 m) [s] ↑ | 17.2 / 6.6 | 20.5 / 6.5 | 27.8 / 6.7 | 9.5 / 6.6 | 20.7 / 7.0 | **23.2 / 6.6** | **17.0 / 6.8** |
+| Sideways docking: max heading error / max \|u\| / time \|v\| > 0.3 | 0.7° / 0.07 / 17.8 s | 0.7° / 0.06 / 16.0 s | 0.7° / 0.07 / 16.3 s | 0.8° / 0.06 / 18.2 s | 62.4° / 0.08 / 0.0 s | **0.7° / 0.07 / 17.6 s** | **0.7° / 0.06 / 16.1 s** |
+| Heading RMS [deg] ↓ | 5.06 | 35.77 | 14.28 | 23.19 | 29.27 | **9.93** | **11.08** |
+| Surge RMS [m/s] ↓ | 0.036 | 0.090 | 0.053 | 0.068 | 0.255 | **0.046** | **0.053** |
+| Sway RMS, docking [m/s] ↓ | 0.028 | 0.028 | 0.032 | 0.029 | 0.461 | **0.028** | **0.029** |
+| Position RMS, holding [m] ↓ | 0.41 | 0.38 | 0.40 | 0.42 | 4.52 | **0.42** | **0.38** |
 
-State sequence of E8 (`docs/results/run_20261203_221808_transitions.csv`): … `WP2Hold` 362.1 s → `ObsEntry` 375.3 → `Obstacle` 385.4 → `ObsDetour` 440.0 → `Obstacle` 471.8 → `Goal` 516.2 → `Done` 520.3.
+E10's surge, sway and position RMS are inflated by the failed docking, not by the obstacle segment.
 
-![GCS at mission end, E8](docs/gcs/gcs_done.png)
+State sequence of E12 (`docs/results/run_20261208_002109_transitions.csv`): … `WP2Hold` 352.1 s → `ObsEntry` 365.0 → `Obstacle` 374.1 → `Goal` 460.6 → `Done` 464.4. For comparison, E8: … `Obstacle` 385.4 → `ObsDetour` 440.0 → `Obstacle` 471.8 → `Goal` 516.2.
 
-*GCS at the end of E8 (state `Done`, t = 530 s) with the full track and final RMS values.*
+![GCS at mission end, E12](docs/gcs/gcs_done_e12.png)
 
-![Commands vs. actual, E8](docs/results/run_20261203_221808_plots.png)
+*GCS at the end of E12 (state `Done`, t = 474 s) with the full track and final RMS values.*
 
-| Failure (E6, fence breach) | Final (E7) |
-|---|---|
-| ![E6](docs/results/run_20261203_203122_track.png) | ![E7](docs/results/run_20261203_204741_track.png) |
+![Commands vs. actual, E12](docs/results/run_20261208_002109_plots.png)
+
+| Failure (E6, fence breach) | With detour (E8) | Longer arcs, no detour (E12) |
+|---|---|---|
+| ![E6](docs/results/run_20261203_203122_track.png) | ![E8](docs/results/run_20261203_221808_track.png) | ![E12](docs/results/run_20261208_002109_track.png) |
 
 ### Takeaways
-- A purely reactive planner is not enough when long walls meet the fence: the pocket is a local minimum. One supervisory state (`ObsDetour`) fixed it without giving the planner any path.
+- The pocket where a long wall meets the fence is a local minimum for a reactive planner, but how deep it is depends on the look-ahead. With arcs about half a barrier long (10.8 m vs. 22 m), arcs into the pocket are rejected before the boat enters, and the goal-only planner needed no supervisor in this layout.
+- The longer look-ahead was also faster: 86–91 s through the obstacle field vs. 131–137 s with the detour and 116 s for the pre-planned path.
 - Thin boundary objects must reach the planner. Here the fence was known but invisible to the lidar filter, and that alone caused the deadlock.
-- Segments 1–5 behaved the same across the arc runs (holds, docking metrics within run-to-run noise), so the arc changes did not disturb the rest of the mission.
+- Segments 1–5 behaved the same across the arc runs, except E10's docking failure (see Limitations).
 
 ### Limitations
-- Heading RMS is 14–23° vs. 5° for the waypoint version, and it varies between runs. Most of it comes from step changes in the arc-bank heading command and the detour; the command is not smoothed in Simulink yet.
-- Run time 517–536 s is above the 450 s full-score target.
-- Only three runs of the final configuration. No randomized obstacle layouts were tested.
+- Heading RMS is 9.9–11.1° with the longer arcs (14–23° with the detour) vs. 5° for the waypoint version. It comes from step changes in the arc-bank heading command; the command is not smoothed in Simulink yet.
+- Best run time 461.3 s, still above the 450 s full-score target.
+- E10 failed docking (`DockAlign`/`DockIn` timeouts). Only obstacle-segment parameters differ from E11/E12, and docking succeeded in those two runs, so it looks like a separate intermittent issue, but it was not investigated.
+- The arc node has no memory. The longer look-ahead is enough for this layout; longer walls or a deeper U-shaped dead end could trap it again (then `OBS_DETOUR = 1` is the fallback).
+- Three runs of the long-arc configuration (two clean full runs). No randomized obstacle layouts were tested.
+- After rebuilding the model with `build_tp_auto`, delete `slprj/`, `TP_auto.slxc` and `+bus_conv_fcns/` before the next run; stale caches caused the same bus field-count error as E4.
 - The Twist subscriber error in Simulink (E4) is worked around with a Vector3 relay; the root cause is not identified.
 - Fence points use the known fence coordinates from the course spec, not perception.
 
@@ -230,15 +250,20 @@ Windows MATLAB R2024b with Simulink, Stateflow and ROS Toolbox. No build step: `
 ```matlab
 S = run_trial(900, 0);   % max 900 s, no GCS window
 plot_run;                % newest log -> logs/run_<time>_track.png, _plots.png
-load docs/results/run_20261203_221808.mat; tp_summary(S);   % re-print a saved run
-gcs_replay('docs/results/run_20261203_221808.mat', 455, 'docs/gcs/gcs_obstacle.png')   % GCS screenshot at t = 455 s
+load docs/results/run_20261208_002109.mat; tp_summary(S);   % re-print a saved run
+gcs_replay('docs/results/run_20261208_002109.mat', 420, 'docs/gcs/gcs_obstacle_e12.png')   % GCS screenshot at t = 420 s
+gcs_video('docs/results/run_20261208_002109.mat', 'gcs_e12.mp4', 5)   % replay a log as a real-time GCS video
 ```
+
+Obstacle-field options in `setup.m`: `OBS_DETOUR = 0` (default, goal only) or `1` (turn the `ObsDetour` state back on). The arc-node parameters are in `PARAMS` of `ros2/tp_perception/arc_avoidance.py`.
 
 Change the target placard in `setup.m`: `DOCK_TARGET_COLOR` (1 red, 2 green, 3 blue, 4 orange, 5 yellow), `DOCK_TARGET_SHAPE` (1 triangle, 2 circle, 3 square).
 
 Common problems:
 - MATLAB sees no topics → `ROS_DOMAIN_ID` in WSL and `ros_domain_id` in `setup.m` must match (both 7). `tp_auto_init` sets MATLAB's global ROS 2 profile DomainID to this value.
 - `cv_bridge` crashes with NumPy 2 from `~/.local` → `run_all.sh` already sets `PYTHONNOUSERSITE=1`.
+- Bus field-count error at start after running `build_tp_auto` → delete `slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/` and run again.
+- Required GPS topic not visible after Rviz crashed → `bash stop.sh`, then `bash run_all.sh` again.
 - `.sh` fails with `$'\r'` → the files must keep LF endings (`.gitattributes` enforces this).
 
 ## 7. Repository layout
@@ -256,14 +281,14 @@ ros2/tp_perception/         Perception nodes (single Python files, no colcon bui
   arc_avoidance.py          Adapter: topic mapping, virtual fence points, /tp/vfh relay
   kaboat2026/               Competition arc-bank node, unmodified copy
 sim/                        Launch file, WAM-V xacros, Rviz config, world (course copy)
-tools/                      run_trial.m (headless run), plot_run.m (figures), gcs_replay.m (GCS screenshot from a log), export_screens.m
-docs/results/               Logs and figures of the runs cited above (E3, E6–E9)
+tools/                      run_trial.m (headless run), plot_run.m (figures), gcs_replay.m (GCS screenshot from a log), gcs_video.m (GCS video from a log), export_screens.m
+docs/results/               Logs and figures of the runs cited above (E3, E6–E12)
 docs/gcs/                   GCS screenshots (rendered with gcs_replay.m)
 docs/simulink/              Screenshots of every subsystem and the Stateflow chart
 docs/notes/README_ko.md     Original Korean notes (segment-by-segment details)
 ```
 
-Left out: other run logs, the full-mission screen recording (906 MB, over GitHub's file limit), and MATLAB build artifacts (`slprj/`, `*.slxc`, `+bus_conv_fcns/`). These are regenerated on the first run.
+Left out: other run logs, the screen recordings of the full mission (Gazebo, Rviz, GCS; too large for GitHub), and MATLAB build artifacts (`slprj/`, `*.slxc`, `+bus_conv_fcns/`). These are regenerated on the first run.
 
 ## 8. Simplifications / Notes
 
@@ -306,12 +331,13 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 > **요약**
 > 지그재그 경로를 미리 짜 둔 방식은 장애물 구간을 포함해 **486 s**, 선수각 RMS **5.1°**로 완주했지만, 경로를 미리 알아 과제 조건에 어긋난다.
 > 최종점만 주는 아크뱅크 노드로 바꾸자 처음에는 교착했고(0.07 m 경계 로프가 라이다 높이 컷에 걸러져 안 보임), 다음에는 경계를 벗어났다(경계 안 **80.1 %**).
-> 가상 경계 점을 점군에 넣고 Bug-2 식 `ObsDetour` 상태를 더하자 세 번 모두 완주했다(한 번은 새로 clone 한 사본): **517–536 s**, 경계 안 **100 %**, 도킹 베이 정답, 위치유지 두 번 모두 성공.
-> 대가: 선수각 RMS가 **5.1° → 14.3–23.2°**로 올랐고, 만점 기준 450 s보다 67–86 s 느리다.
+> 가상 경계 점을 점군에 넣고 Bug-2 식 `ObsDetour` 상태(막히면 임시 목표)를 더하자 세 번 모두 완주했다: **517–536 s**, 경계 안 **100 %**.
+> 아크 예측 길이를 4.5 m에서 **10.8 m**로 늘리자(5 → 12 s) 우회가 필요 없어졌다. 세 번 모두 **진입점과 종료점만으로** 장애물 구간을 지났고(86–91 s, 우회 때보다 30 % 빠름) 경계 안 **100 %**였다. 문제없이 끝난 두 번은 **461.3 s, 485.9 s**, 선수각 RMS **9.9–11.1°**.
+> 남은 문제: 선수각 RMS가 기준 5°의 약 두 배이고, 461 s도 만점 기준 450 s를 넘으며, 세 번 중 한 번(E10)은 원인을 아직 못 찾은 도킹 실패가 있었다.
 
-![최종 시행 항적](docs/results/run_20261203_221808_track.png)
+![최종 시행 항적](docs/results/run_20261208_002109_track.png)
 
-*E8 시행(`221808`). 색 = Stateflow 상태 번호, 노란 막대 = 22 m 차단벽, 빨간 사각형 = 가상경계선, 별 = 종료 게이트(최종점).*
+*E12 시행(`20261208_002109`), 우회 없음. 색 = Stateflow 상태 번호, 노란 막대 = 22 m 차단벽, 빨간 사각형 = 가상경계선, 별 = 종료 게이트(최종점).*
 
 ### 1. 문제
 
@@ -358,7 +384,7 @@ WAM-V 모델은 VRX xacro에 선수 추진기·센서 xacro를 더해 만든다(
 | `viz_node.py`, `release_node.py` | WSL | Rviz 마커(보기 전용), 첫 추력 때 배 풀기 |
 | `Navigation` | Simulink | GPS → 북·동, ENU → NED |
 | `Perception` | Simulink | 토픽 구독, 0.6 s 넘게 끊기면 "못 봄" |
-| `Mission` | Simulink | **Stateflow 차트 하나, 23 상태**. 베이 선택(`pick_bay`)·우회점(`detour_pt`)은 차트 함수 |
+| `Mission` | Simulink | **Stateflow 차트 하나, 23 상태**. 베이 선택(`pick_bay`)·우회점(`detour_pt`, `OBS_DETOUR = 1`일 때만)은 차트 함수 |
 | `Guidance` | Simulink | LOS(게이트), 접근, 위치유지, 옆걸음 도킹, 선회 벡터장(부표), 아크 지령 추종 + 경계 가드(장애물) |
 | `Control` | Simulink | 선수각 PD, 전후속도 PI, 횡속도 PI (KABOAT2026 모델 구조) |
 | `Allocation` | Simulink | 선수각 우선 3 추진기 배분 |
@@ -371,22 +397,25 @@ WAM-V 모델은 VRX xacro에 선수 추진기·센서 xacro를 더해 만든다(
 - 직접 만들어 검증한 코드라 수정 없이 어댑터로 감쌀 수 있다.
 - 출력(속도 + 절대 선수각)이 기존 Simulink mode-3 이음새와 맞는다.
 
-노드는 매 주기 선회율이 다른 원호 21개를 5 s 앞까지 굴려 보고, 라이다 덩어리와 부딪히는 원호를 버린 뒤 여유를 두고 최종점에 가장 가까워지는 원호를 고른다. Simulink는 그 선수각·속도를 따라간다.
+노드는 매 주기 선회율이 다른 원호 21개를 12 s 앞까지(0.9 m/s에서 10.8 m) 굴려 보고, 라이다 덩어리와 부딪히는 원호를 버린 뒤 여유를 두고 최종점에 가장 가까워지는 원호를 고른다. Simulink는 그 선수각·속도를 따라간다.
 
 이 월드에서 돌게 하려고 더한 것:
 
 | 추가 | 위치 | 까닭 |
 |---|---|---|
 | 가상 경계 점 | `arc_avoidance.py` | 로프가 굵기 0.07 m, 수면 위 0.3 m라 노드의 높이 컷에 걸러진다. 어댑터가 알려진 로프 선 위에 점(0.3 m 간격, 20 m 안)을 점군에 덧붙인다. 경계선은 대회 정보이지 경로가 아니다. |
-| `ObsDetour` 상태 (Bug-2 식) | Stateflow | 경계 옆 22 m 벽이 오목한 구석(국소 최소)을 만든다. 최종점 쪽이 막힌 채 경계 4 m 안에 몰리거나 20 s 동안 1 m도 못 가까워지면 들어간다. 최종점 방향에 수직인 쪽 중 경계 안에서 더 멀리 갈 수 있는 쪽으로 임시 목표를 준다. 이 목표는 현재 위치·최종점·경계만으로 그 자리에서 계산한다. 최종점 쪽이 열리고 우회 시작 때보다 가까워지면 나온다. |
+| 긴 예측 길이 | `arc_avoidance.py` | 경계 옆 22 m 벽이 오목한 구석(국소 최소)을 만든다. 원호가 4.5 m면 구석으로 들어가는 길이 안전하고 최종점 쪽이라 들어갔다가 막히고, 돌아 나왔다 다시 들어가기를 되풀이했다. 원호가 10.8 m(벽 길이의 절반쯤)면 구석으로 향하는 원호는 이미 벽이나 경계에 닿아 들어가기 전에 버려진다. 최종점으로 곧장 가는 것도 10.8 m 앞이 비어 있을 때만 한다. |
+| `ObsDetour` 상태 (Bug-2 식), **기본은 끔** | Stateflow | 5 s 원호를 쓴 E7–E9에서 사용. `setup.m`의 `OBS_DETOUR = 1`로 다시 켠다. 최종점 쪽이 막힌 채 경계 4 m 안에 몰리거나 20 s 동안 1 m도 못 가까워지면 들어가, 최종점 방향에 수직인 쪽 중 경계 안에서 더 넓은 쪽으로 임시 목표를 그 자리에서 계산해 준다. 최종점 쪽이 열리고 우회 시작 때보다 가까워지면 나온다. |
 | 경계 가드 | Simulink `Guidance` | 경계 1 m 안이거나 밖이면 0.4 m/s 이하로 안쪽을 향하게 돌린다. |
 
 | 아크 노드 파라미터 | 값 | 비고 |
 |---|---|---|
 | `robot.max_speed_m_s` | 0.9 | `setup.m`의 `U_OBS`와 같음 |
-| `robot.max_yaw_rate_deg_s` | 20 | WAM-V 선회 각속도 |
+| `robot.max_yaw_rate_deg_s` | 12 (전 20) | 선회율 × 지평 = 144°로 노드 가드 150°와 점수 계산의 180° 넘김 아래로 |
 | `robot.safety_radius_m` | 2.0 | 반폭 1.23 m + 여유 0.77 m, 가장 좁은 목의 반폭 4.05 m |
-| `plan.sim_time_sec` / `sim_steps` | 5.0 / 25 | 큰 배라 예측 지평을 늘림 |
+| `plan.sim_time_sec` / `sim_steps` | 12.0 / 60 (전 5.0 / 25) | 원호 길이 10.8 m |
+| `plan.cmd_horizon_sec` | 5.0 | 지령 선수각은 선회율 × 5 s(60° 이하)라 지령이 크게 튀지 않음 |
+| `plan.clearance_weight` | 1.0 (전 0.5) | 여유가 큰 원호 선호: 통로 가운데로, 구석에서 멀리 |
 | `lidar.min_height_m` / `max_height_m` | −1.45 / 1.0 | 라이다가 수면 위 1.78 m |
 | `lidar.ignore_radius_m` | 2.2 | 자기 선체 |
 | 나머지 | 대회 기본값 | 튜닝 안 함 |
@@ -397,9 +426,13 @@ WAM-V 모델은 VRX xacro에 선수 추진기·센서 xacro를 더해 만든다(
 
 GCS 창([`simulink/gcs_auto.m`](simulink/gcs_auto.m))은 모델과 함께 뜬다. 왼쪽은 위성지도 위에 코스, 항적(노랑), 선체·선수 방향선(하늘·빨강), 현재 목표(분홍 ×)를 그리고, 위에 현재 Stateflow 상태·구간·시간·선수각·속력·추력을 보인다. 오른쪽은 실시간 플롯 넷(D4 선수각, D5 전후속도, D6 횡속도, D7 위치. 점선 = 명령, 실선 = 실제)이고, 각 제목에 요구조건 기준과 함께 RMS를 갱신한다.
 
-![장애물 우회 중 GCS](docs/gcs/gcs_obstacle.png)
+![장애물 구간 GCS, E12](docs/gcs/gcs_obstacle_e12.png)
 
-*E8 시행 t = 455 s, 상태 `ObsDetour`. 분홍 ×가 그 자리에서 계산한 임시 우회 목표다. 저장된 기록을 `tools/gcs_replay.m`으로 다시 그린 화면이며, 실제 창과 같다.*
+*E12 시행 t = 420 s, 상태 `Obstacle`, 우회 없음. 분홍 ×는 주어진 유일한 점인 종료 게이트 목표다. 저장된 기록을 `tools/gcs_replay.m`으로 다시 그린 화면이며, 실제 창과 같다.*
+
+![장애물 우회 중 GCS, E8](docs/gcs/gcs_obstacle.png)
+
+*이전 구성, E8 시행 t = 455 s, 상태 `ObsDetour`. 여기서 분홍 ×는 그 자리에서 계산한 임시 우회 목표다.*
 
 ### 4. 비교 방법
 
@@ -407,11 +440,12 @@ GCS 창([`simulink/gcs_auto.m`](simulink/gcs_auto.m))은 모델과 함께 뜬다
 |---|---|---|
 | 차단벽 목을 잇는 경로점 미리 지정 | 경로 추종 (LOS) | 첫 버전. "경로를 미리 모름" 조건 **위반** |
 | 아크뱅크 노드만 (최종점만) | 반응형 지역 계획 | KABOAT2026 코드, `ros2/tp_perception/kaboat2026/`의 원본 사본 |
-| **아크뱅크 + 경계 점 + `ObsDetour`** | 반응형 + Bug-2 상위 판단 | 이 레포 |
+| 아크뱅크(5 s 원호) + 경계 점 + `ObsDetour` | 반응형 + Bug-2 상위 판단 | 이 레포, `OBS_DETOUR = 1` + 이전 아크 설정 |
+| **아크뱅크(12 s 원호) + 경계 점** | 반응형, 최종점만 | 이 레포, 기본 |
 
 ### 5. 실험과 결과
 
-모든 시행: 출발선부터 전 구간, `run_trial(900, 0)`, 실시간 비율 ≈ 1, 지정 표식 빨강 삼각형(동쪽 베이 = 베이 3). 수치는 저장된 기록에 `tp_summary.m`을 돌린 값이다.
+모든 시행: 출발선부터 전 구간, `run_trial(900, 0)`(E10–E12는 GCS를 띄운 `run_trial(900, 1)`, 화면 녹화), 실시간 비율 ≈ 1, 지정 표식 빨강 삼각형(동쪽 베이 = 베이 3). 수치는 저장된 기록에 `tp_summary.m`을 돌린 값이다.
 
 #### 실험 흐름
 
@@ -423,40 +457,55 @@ GCS 창([`simulink/gcs_auto.m`](simulink/gcs_auto.m))은 모델과 함께 뜬다
 | E4 | `200735` | 아크 노드, Simulink가 `/vfh/command`(Twist) 구독 | 출발 직후 중단: Simulink 버스 필드 수 오류 → 어댑터가 Vector3 `/tp/vfh`로 중계 |
 | E5 | (기록 없음) | 중계로 아크 노드 연결 | 세 번째 벽 앞에서 교착: 로프가 점군에 없음 → **가상 경계 점** |
 | E6 | `203122` | + 경계 점 | 완주했지만 경계 안 **80.1 %** (구석에서 출렁이다 경계 밖에서 가드가 꺼짐) → **`ObsDetour` + 강한 가드** |
-| **E7** | **`204741`** | **+ `ObsDetour`, 가드** | **521.8 s 완주, 경계 100 %** |
-| **E8** | **`221808`** | **E7 반복** | **517.3 s 완주, 경계 100 %** |
-| **E9** | **`20261207_170018`** | **이 레포를 새로 `git clone` 해 사본에서 시뮬레이터·모델 실행** | **536.2 s 완주, 경계 100 %** |
+| E7 | `204741` | + `ObsDetour`, 가드 | 521.8 s 완주, 경계 100 % |
+| E8 | `221808` | E7 반복 | 517.3 s 완주, 경계 100 % |
+| E9 | `20261207_170018` | 이 레포를 새로 `git clone` 해 사본에서 시뮬레이터·모델 실행 | 536.2 s 완주, 경계 100 % |
+| E10 | `20261207_234156` | `ObsDetour` 끔, 원호 12 s / 12°/s, 지령 지평 5 s, 여유 가중치 1.0 | 장애물 구간을 **우회 없이** 통과(91.1 s), 경계 100 %. 그러나 **도킹 실패**: `DockAlign`·`DockIn`이 각각 60 s 제한 시간까지 가서 배가 베이에 닿지 못함. 바꾼 것은 장애물 구간 설정뿐이고 원인은 못 찾음 |
+| **E11** | **`20261208_000251`** | **E10 반복** | **485.9 s 완주, 우회 없음, 경계 100 %, 도킹 정답** |
+| **E12** | **`20261208_002109`** | **E10 반복** | **461.3 s 완주, 우회 없음, 경계 100 %, 도킹 정답** |
 
 #### 최종 결과
 
-| 지표 | E3 경로점 (기준) | E6 아크 + 경계 점 | **E7 최종** | **E8 최종** | **E9 최종 (사본)** |
-|---|---|---|---|---|---|
-| 경로를 미리 앎 | 예 | 아니오 | **아니오** | **아니오** | **아니오** |
-| 주행 시간 [s] ↓ | 486.2 | 504.3 | **521.8** | **517.3** | **536.2** |
-| 경계 안 [%] ↑ | 100 | 80.1 | **100** | **100** | **100** |
-| 도킹 베이 | 3 (정답) | 3 | **3** | **3** | **3** |
-| WP1 / WP2 유지 (5 m 안 0.1 m/s 이하) [s] ↑ | 17.2 / 6.6 | 20.5 / 6.5 | **27.5 / 6.5** | **27.8 / 6.7** | **9.5 / 6.6** |
-| 옆걸음 도킹: 최대 선수각 오차 / 최대 \|u\| / \|v\| > 0.3 시간 | 0.7° / 0.07 / 17.8 s | 0.7° / 0.06 / 16.0 s | **0.7° / 0.06 / 16.8 s** | **0.7° / 0.07 / 16.3 s** | **0.8° / 0.06 / 18.2 s** |
-| 선수각 RMS [deg] ↓ | 5.06 | 35.77 | **15.94** | **14.28** | **23.19** |
-| 전후속도 RMS [m/s] ↓ | 0.036 | 0.090 | **0.054** | **0.053** | **0.068** |
-| 횡속도 RMS, 도킹 [m/s] ↓ | 0.028 | 0.028 | **0.027** | **0.032** | **0.029** |
-| 위치 RMS, 유지 [m] ↓ | 0.41 | 0.38 | **0.42** | **0.40** | **0.42** |
+| 지표 | E3 경로점 (기준) | E6 아크 + 경계 점 | E8 우회 | E9 우회 (사본) | E10 긴 원호 | **E11 최종** | **E12 최종** |
+|---|---|---|---|---|---|---|---|
+| 경로를 미리 앎 | 예 | 아니오 | 아니오 | 아니오 | 아니오 | **아니오** | **아니오** |
+| 장애물 구간에서 준 점 | 경로 전체 | 진입 + 종료 | 진입 + 종료 + 임시 1 | 진입 + 종료 + 임시 1 | 진입 + 종료 | **진입 + 종료** | **진입 + 종료** |
+| 주행 시간 [s] ↓ | 486.2 | 504.3 | 517.3 | 536.2 | 627.1 | **485.9** | **461.3** |
+| 장애물 구간 (`Obstacle` → `Goal`) [s] ↓ | 115.9 | 123.2 | 130.8 | 137.2 | 91.1 | **89.4** | **86.5** |
+| 경계 안 [%] ↑ | 100 | 80.1 | 100 | 100 | 100 | **100** | **100** |
+| 도킹 베이 | 3 (정답) | 3 | 3 | 3 | 못 닿음 | **3** | **3** |
+| WP1 / WP2 유지 (5 m 안 0.1 m/s 이하) [s] ↑ | 17.2 / 6.6 | 20.5 / 6.5 | 27.8 / 6.7 | 9.5 / 6.6 | 20.7 / 7.0 | **23.2 / 6.6** | **17.0 / 6.8** |
+| 옆걸음 도킹: 최대 선수각 오차 / 최대 \|u\| / \|v\| > 0.3 시간 | 0.7° / 0.07 / 17.8 s | 0.7° / 0.06 / 16.0 s | 0.7° / 0.07 / 16.3 s | 0.8° / 0.06 / 18.2 s | 62.4° / 0.08 / 0.0 s | **0.7° / 0.07 / 17.6 s** | **0.7° / 0.06 / 16.1 s** |
+| 선수각 RMS [deg] ↓ | 5.06 | 35.77 | 14.28 | 23.19 | 29.27 | **9.93** | **11.08** |
+| 전후속도 RMS [m/s] ↓ | 0.036 | 0.090 | 0.053 | 0.068 | 0.255 | **0.046** | **0.053** |
+| 횡속도 RMS, 도킹 [m/s] ↓ | 0.028 | 0.028 | 0.032 | 0.029 | 0.461 | **0.028** | **0.029** |
+| 위치 RMS, 유지 [m] ↓ | 0.41 | 0.38 | 0.40 | 0.42 | 4.52 | **0.42** | **0.38** |
 
-E8 상태 전이 (`docs/results/run_20261203_221808_transitions.csv`): … `WP2Hold` 362.1 s → `ObsEntry` 375.3 → `Obstacle` 385.4 → `ObsDetour` 440.0 → `Obstacle` 471.8 → `Goal` 516.2 → `Done` 520.3.
+E10의 전후속도·횡속도·위치 RMS가 큰 것은 장애물 구간이 아니라 도킹 실패 때문이다.
 
-![완주 시점 GCS](docs/gcs/gcs_done.png)
+E12 상태 전이 (`docs/results/run_20261208_002109_transitions.csv`): … `WP2Hold` 352.1 s → `ObsEntry` 365.0 → `Obstacle` 374.1 → `Goal` 460.6 → `Done` 464.4. 비교용 E8: … `Obstacle` 385.4 → `ObsDetour` 440.0 → `Obstacle` 471.8 → `Goal` 516.2.
 
-*E8 완주 시점 GCS (상태 `Done`, t = 530 s). 전체 항적과 최종 RMS.*
+![완주 시점 GCS, E12](docs/gcs/gcs_done_e12.png)
+
+*E12 완주 시점 GCS (상태 `Done`, t = 474 s). 전체 항적과 최종 RMS.*
+
+| 실패 (E6, 경계 이탈) | 우회 사용 (E8) | 긴 원호, 우회 없음 (E12) |
+|---|---|---|
+| ![E6](docs/results/run_20261203_203122_track.png) | ![E8](docs/results/run_20261203_221808_track.png) | ![E12](docs/results/run_20261208_002109_track.png) |
 
 #### 배운 점
-- 긴 벽이 경계와 만나는 곳은 국소 최소라 반응형 계획만으로는 부족하다. 경로를 주지 않고 상위 상태 하나(`ObsDetour`)로 풀었다.
+- 긴 벽이 경계와 만나는 구석은 반응형 계획기의 국소 최소지만, 얼마나 깊은지는 예측 길이에 달렸다. 원호를 벽 길이의 절반쯤(22 m 중 10.8 m)으로 늘리자 구석으로 가는 원호가 들어가기 전에 버려져, 이 배치에서는 상위 판단 없이 최종점만으로 통과했다.
+- 긴 예측은 더 빠르기도 했다: 장애물 구간 86–91 s, 우회를 쓸 때 131–137 s, 미리 짠 경로 116 s.
 - 가는 경계 물체는 계획기에 보여야 한다. 경계는 알고 있었지만 라이다 필터에 걸러져 안 보였고, 그것만으로 교착이 났다.
-- 아크 시행들에서 구간 1–5는 같게 동작했다(위치유지·도킹 지표가 시행 간 편차 수준). 아크 변경이 나머지 임무를 흐트러뜨리지 않았다.
+- 아크 시행들에서 구간 1–5는 같게 동작했다. 예외는 E10의 도킹 실패다(한계 참고).
 
 #### 한계
-- 선수각 RMS가 경로점 방식 5°에 비해 14–23°이고 시행마다 다르다. 대부분 아크뱅크 선수각 지령의 계단 변화와 우회에서 나오며, Simulink에서 지령을 아직 다듬지 않았다.
-- 주행 시간 517–536 s로 만점 기준 450 s를 넘는다.
-- 최종 구성은 세 번만 돌렸다. 장애물 배치를 바꿔 본 시험은 없다.
+- 선수각 RMS가 긴 원호에서 9.9–11.1°(우회 때 14–23°)로, 경로점 방식 5°보다 크다. 아크뱅크 선수각 지령의 계단 변화에서 나오며, Simulink에서 지령을 아직 다듬지 않았다.
+- 가장 빠른 주행 461.3 s도 만점 기준 450 s를 넘는다.
+- E10은 도킹에 실패했다(`DockAlign`/`DockIn` 제한 시간). E11·E12와 다른 것은 장애물 구간 설정뿐이고 두 시행에서는 도킹이 됐으므로 별개의 간헐적 문제로 보이지만, 조사하지 않았다.
+- 아크 노드에는 기억이 없다. 이 배치에서는 긴 예측으로 충분했지만, 벽이 더 길거나 U자로 깊은 막다른 곳이면 다시 갇힐 수 있다(그때는 `OBS_DETOUR = 1`).
+- 긴 원호 구성은 세 번 돌렸다(문제없이 완주 두 번). 장애물 배치를 바꿔 본 시험은 없다.
+- `build_tp_auto`로 모델을 다시 만든 뒤에는 다음 실행 전에 `slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/`를 지운다. 남은 캐시가 E4와 같은 버스 필드 수 오류를 냈다.
 - Simulink Twist 구독 오류(E4)는 Vector3 중계로 우회했고 근본 원인은 못 찾았다.
 - 경계 점은 인지가 아니라 요구조건의 경계 좌표를 쓴다.
 
@@ -497,15 +546,20 @@ Windows MATLAB R2024b + Simulink, Stateflow, ROS Toolbox. 빌드 단계는 없�
 ```matlab
 S = run_trial(900, 0);   % 최대 900 s, GCS 창 없이
 plot_run;                % 가장 최근 기록 -> logs/run_<시각>_track.png, _plots.png
-load docs/results/run_20261203_221808.mat; tp_summary(S);   % 저장된 시행 요약 다시 보기
-gcs_replay('docs/results/run_20261203_221808.mat', 455, 'docs/gcs/gcs_obstacle.png')   % t = 455 s GCS 화면
+load docs/results/run_20261208_002109.mat; tp_summary(S);   % 저장된 시행 요약 다시 보기
+gcs_replay('docs/results/run_20261208_002109.mat', 420, 'docs/gcs/gcs_obstacle_e12.png')   % t = 420 s GCS 화면
+gcs_video('docs/results/run_20261208_002109.mat', 'gcs_e12.mp4', 5)   % 기록을 실시간 속도 GCS 영상으로
 ```
+
+장애물 구간 선택은 `setup.m`에서: `OBS_DETOUR = 0`(기본, 최종점만) 또는 `1`(`ObsDetour` 상태 다시 켜기). 아크 노드 파라미터는 `ros2/tp_perception/arc_avoidance.py`의 `PARAMS`에 있다.
 
 지정 표식은 `setup.m`에서 바꾼다: `DOCK_TARGET_COLOR` (1 빨강, 2 초록, 3 파랑, 4 주황, 5 노랑), `DOCK_TARGET_SHAPE` (1 삼각형, 2 원, 3 네모).
 
 자주 나는 문제:
 - MATLAB에서 토픽이 안 보임 → WSL의 `ROS_DOMAIN_ID`와 `setup.m`의 `ros_domain_id`가 같아야 한다(둘 다 7). `tp_auto_init`이 MATLAB 전체 ROS 2 프로필 DomainID를 이 값으로 바꾼다.
 - `~/.local`의 NumPy 2 때문에 `cv_bridge`가 죽음 → `run_all.sh`가 이미 `PYTHONNOUSERSITE=1`을 건다.
+- `build_tp_auto` 뒤 시작하자마자 버스 필드 수 오류 → `slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/`를 지우고 다시 실행.
+- Rviz가 죽은 뒤 필수 GPS 토픽이 안 보임 → `bash stop.sh` 후 `bash run_all.sh` 다시.
 - `.sh`가 `$'\r'` 오류 → 줄끝이 LF여야 한다(`.gitattributes`가 고정).
 
 ### 7. 레포 구성
@@ -523,14 +577,14 @@ ros2/tp_perception/         인지 노드 (단일 파이썬 파일, colcon 빌�
   arc_avoidance.py          어댑터: 토픽 이음, 가상 경계 점, /tp/vfh 중계
   kaboat2026/               대회 아크뱅크 노드, 원본 사본
 sim/                        런치 파일, WAM-V xacro, Rviz 설정, 월드 (강의 사본)
-tools/                      run_trial.m(자동 시행), plot_run.m(그림), gcs_replay.m(기록으로 GCS 화면), export_screens.m
-docs/results/               위에 인용한 시행의 기록·그림 (E3, E6–E9)
+tools/                      run_trial.m(자동 시행), plot_run.m(그림), gcs_replay.m(기록으로 GCS 화면), gcs_video.m(기록으로 GCS 영상), export_screens.m
+docs/results/               위에 인용한 시행의 기록·그림 (E3, E6–E12)
 docs/gcs/                   GCS 화면 (gcs_replay.m 으로 생성)
 docs/simulink/              서브시스템 전부와 Stateflow 차트 캡처
 docs/notes/README_ko.md     처음 쓴 한국어 노트 (구간별 상세)
 ```
 
-뺀 것: 다른 시행 기록, 전 구간 화면 녹화(906 MB, GitHub 파일 한도 초과), MATLAB 빌드 산출물(`slprj/`, `*.slxc`, `+bus_conv_fcns/`). 빌드 산출물은 첫 실행 때 다시 생긴다.
+뺀 것: 다른 시행 기록, 전 구간 화면 녹화(Gazebo·Rviz·GCS, GitHub에 올리기엔 큼), MATLAB 빌드 산출물(`slprj/`, `*.slxc`, `+bus_conv_fcns/`). 빌드 산출물은 첫 실행 때 다시 생긴다.
 
 ### 8. 단순화 / 참고
 

@@ -123,6 +123,7 @@ legend(G.ax(2), {'u_{cmd}', 'u'}, 'Location', 'northwest', 'FontSize', 8);
 legend(G.ax(3), {'v_{cmd}', 'v'}, 'Location', 'northwest', 'FontSize', 8);
 legend(G.ax(4), {'x_{cmd}(북)', 'x', 'y_{cmd}(동)', 'y'}, 'Location', 'northwest', 'FontSize', 8);
 xlabel(G.ax(4), '시간 [s]');
+set(findall(G.fig, '-property', 'FontName'), 'FontName', 'Malgun Gothic');   % 한글 글꼴 (기본 글꼴은 한글이 네모로 깨짐)
 drawnow;
 end
 

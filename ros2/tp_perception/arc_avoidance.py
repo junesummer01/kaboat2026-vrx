@@ -78,11 +78,12 @@ PARAMS = {
     'sys.sensor_timeout_sec': 0.5,      # 라이다 10 Hz (원본 Livox 는 더 빠름)
     'sys.goal_timeout_sec': 0.0,        # 목표는 Simulink 가 계속 낸다
     'robot.max_speed_m_s': 0.9,         # 장애물 구간 속도 (setup.m U_OBS 와 맞춤)
-    'robot.max_yaw_rate_deg_s': 20.0,   # WAM-V 선회 각속도 (1 m/s 에서 목을 돌려면 12.5 deg/s 필요 — 요구조건 3-7)
+    'robot.max_yaw_rate_deg_s': 12.0,   # E10: 지평 12 s 에서 rate x T = 144 deg (< 가드 150, 점수 랩 180) — 이전 20
     'robot.safety_radius_m': 2.0,       # 배 반폭 1.23 + 여유 0.77. 가장 좁은 목의 반폭이 4.05 m
-    'plan.sim_time_sec': 5.0,           # 큰 배라 예측 지평을 늘림 (rate x T = 100 deg < 가드 150 deg)
-    'plan.sim_steps': 25,
-    'plan.clearance_weight': 0.5,
+    'plan.sim_time_sec': 12.0,          # E10: 아크 길이 0.9 x 12 = 10.8 m (22 m 벽의 절반) — 이전 5 s (4.5 m)
+    'plan.sim_steps': 60,
+    'plan.cmd_horizon_sec': 5.0,        # 명령 지평은 5 s 그대로 (rate x 5 = 60 deg)
+    'plan.clearance_weight': 1.0,       # E10: 열린 쪽 선호 강화 — 이전 0.5
     'plan.clearance_scale_m': 1.5,
     'lidar.ignore_radius_m': 2.2,       # 자기 선체 (라이다가 선수 쪽 0.7 m 에 있음, 뒤쪽은 FOV ±120 로 잘림)
     'lidar.min_height_m': -1.45,        # 라이다가 수면 위 1.78 m → 수면 위 0.33 m 아래는 버림 (수면 · 경계 로프 부이)
