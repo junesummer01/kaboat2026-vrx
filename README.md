@@ -9,8 +9,8 @@ Obstacle avoidance uses our KABOAT2026 competition arc-bank node (unmodified cop
 > **TL;DR**
 > A pre-planned serpentine path finished the obstacle field in **486 s** with heading RMS **5.1°**, but it knew the path in advance, which the task forbids.
 > Swapping in the goal-only arc-bank node first deadlocked (the 0.07 m geofence rope is invisible to the lidar height cut) and then breached the fence (**80.1 %** inside).
-> Injecting virtual fence points and adding a Bug-2 style `ObsDetour` state gave two clean full runs: **517–522 s**, **100 %** inside the fence, correct dock bay, both station-keeping holds passed.
-> Cost: heading RMS rose from **5.1° to 14.3–15.9°**, and the run is ~70 s slower than the 450 s full-score target.
+> Injecting virtual fence points and adding a Bug-2 style `ObsDetour` state gave three clean full runs (one from a fresh clone): **517–536 s**, **100 %** inside the fence, correct dock bay, both station-keeping holds passed.
+> Cost: heading RMS rose from **5.1° to 14.3–23.2°**, and the run is 67–86 s slower than the 450 s full-score target.
 
 ![Track of the final run](docs/results/run_20261203_221808_track.png)
 
@@ -100,6 +100,14 @@ Two additions make it work in this world:
 
 All other mission constants (course points, speeds, gains) are in [`setup.m`](setup.m).
 
+### GCS
+
+The GCS window ([`simulink/gcs_auto.m`](simulink/gcs_auto.m)) opens with the model. Left: satellite map with the course, track (yellow), hull and heading line (cyan/red), current target (magenta ×), and a header with the active Stateflow state, segment, time, heading, speed and thrust. Right: four live plots (D4 heading, D5 surge, D6 sway, D7 position; command dashed, actual solid), each titled with the running RMS against the course limit.
+
+![GCS during the obstacle detour](docs/gcs/gcs_obstacle.png)
+
+*Run E8 at t = 455 s, state `ObsDetour`: the magenta × is the temporary detour goal computed online. Rendered from the saved log with `tools/gcs_replay.m`; the live window looks the same. Labels are Korean (선수각 = heading, 속력 = speed, 추력 = thrust, 기준 = limit).*
+
 ## 4. Baselines
 
 | Method | Type | Source |
@@ -124,23 +132,28 @@ All runs: full mission from the start line, `run_trial(900, 0)`, real-time facto
 | E6 | `203122` | + fence points | Done, but fence inside **80.1 %** (oscillated in a pocket, guard disabled outside) → **`ObsDetour` + stronger guard** |
 | **E7** | **`204741`** | **+ `ObsDetour`, guard** | **Done in 521.8 s, fence 100 %** |
 | **E8** | **`221808`** | **Repeat of E7** | **Done in 517.3 s, fence 100 %** |
+| **E9** | **`20261207_170018`** | **Fresh `git clone` of this repo, stack and model started from the clone** | **Done in 536.2 s, fence 100 %** |
 
 ### Final results
 
-| Metric | E3 waypoints (baseline) | E6 arc + fence pts | **E7 final** | **E8 final** |
-|---|---|---|---|---|
-| Path known in advance | yes | no | **no** | **no** |
-| Run time [s] ↓ | 486.2 | 504.3 | **521.8** | **517.3** |
-| Inside geofence [%] ↑ | 100 | 80.1 | **100** | **100** |
-| Dock bay | 3 (correct) | 3 | **3** | **3** |
-| WP1 / WP2 hold (≤ 0.1 m/s in 5 m) [s] ↑ | 17.2 / 6.6 | 20.5 / 6.5 | **27.5 / 6.5** | **27.8 / 6.7** |
-| Sideways docking: max heading error / max \|u\| / time \|v\| > 0.3 | 0.7° / 0.07 / 17.8 s | 0.7° / 0.06 / 16.0 s | **0.7° / 0.06 / 16.8 s** | **0.7° / 0.07 / 16.3 s** |
-| Heading RMS [deg] ↓ | 5.06 | 35.77 | **15.94** | **14.28** |
-| Surge RMS [m/s] ↓ | 0.036 | 0.090 | **0.054** | **0.053** |
-| Sway RMS, docking [m/s] ↓ | 0.028 | 0.028 | **0.027** | **0.032** |
-| Position RMS, holding [m] ↓ | 0.41 | 0.38 | **0.42** | **0.40** |
+| Metric | E3 waypoints (baseline) | E6 arc + fence pts | **E7 final** | **E8 final** | **E9 final (clone)** |
+|---|---|---|---|---|---|
+| Path known in advance | yes | no | **no** | **no** | **no** |
+| Run time [s] ↓ | 486.2 | 504.3 | **521.8** | **517.3** | **536.2** |
+| Inside geofence [%] ↑ | 100 | 80.1 | **100** | **100** | **100** |
+| Dock bay | 3 (correct) | 3 | **3** | **3** | **3** |
+| WP1 / WP2 hold (≤ 0.1 m/s in 5 m) [s] ↑ | 17.2 / 6.6 | 20.5 / 6.5 | **27.5 / 6.5** | **27.8 / 6.7** | **9.5 / 6.6** |
+| Sideways docking: max heading error / max \|u\| / time \|v\| > 0.3 | 0.7° / 0.07 / 17.8 s | 0.7° / 0.06 / 16.0 s | **0.7° / 0.06 / 16.8 s** | **0.7° / 0.07 / 16.3 s** | **0.8° / 0.06 / 18.2 s** |
+| Heading RMS [deg] ↓ | 5.06 | 35.77 | **15.94** | **14.28** | **23.19** |
+| Surge RMS [m/s] ↓ | 0.036 | 0.090 | **0.054** | **0.053** | **0.068** |
+| Sway RMS, docking [m/s] ↓ | 0.028 | 0.028 | **0.027** | **0.032** | **0.029** |
+| Position RMS, holding [m] ↓ | 0.41 | 0.38 | **0.42** | **0.40** | **0.42** |
 
 State sequence of E8 (`docs/results/run_20261203_221808_transitions.csv`): … `WP2Hold` 362.1 s → `ObsEntry` 375.3 → `Obstacle` 385.4 → `ObsDetour` 440.0 → `Obstacle` 471.8 → `Goal` 516.2 → `Done` 520.3.
+
+![GCS at mission end, E8](docs/gcs/gcs_done.png)
+
+*GCS at the end of E8 (state `Done`, t = 530 s) with the full track and final RMS values.*
 
 ![Commands vs. actual, E8](docs/results/run_20261203_221808_plots.png)
 
@@ -154,9 +167,9 @@ State sequence of E8 (`docs/results/run_20261203_221808_transitions.csv`): … `
 - Segments 1–5 behaved the same across the arc runs (holds, docking metrics within run-to-run noise), so the arc changes did not disturb the rest of the mission.
 
 ### Limitations
-- Heading RMS is 14–16° vs. 5° for the waypoint version. Most of it comes from step changes in the arc-bank heading command and the detour; the command is not smoothed in Simulink yet.
-- Run time 517–522 s is above the 450 s full-score target.
-- Only two runs of the final configuration. No randomized obstacle layouts were tested.
+- Heading RMS is 14–23° vs. 5° for the waypoint version, and it varies between runs. Most of it comes from step changes in the arc-bank heading command and the detour; the command is not smoothed in Simulink yet.
+- Run time 517–536 s is above the 450 s full-score target.
+- Only three runs of the final configuration. No randomized obstacle layouts were tested.
 - The Twist subscriber error in Simulink (E4) is worked around with a Vector3 relay; the root cause is not identified.
 - Fence points use the known fence coordinates from the course spec, not perception.
 
@@ -198,6 +211,7 @@ Windows MATLAB R2024b with Simulink, Stateflow and ROS Toolbox. No build step: `
 S = run_trial(900, 0);   % max 900 s, no GCS window
 plot_run;                % newest log -> logs/run_<time>_track.png, _plots.png
 load docs/results/run_20261203_221808.mat; tp_summary(S);   % re-print a saved run
+gcs_replay('docs/results/run_20261203_221808.mat', 455, 'docs/gcs/gcs_obstacle.png')   % GCS screenshot at t = 455 s
 ```
 
 Change the target placard in `setup.m`: `DOCK_TARGET_COLOR` (1 red, 2 green, 3 blue, 4 orange, 5 yellow), `DOCK_TARGET_SHAPE` (1 triangle, 2 circle, 3 square).
@@ -222,8 +236,9 @@ ros2/tp_perception/         Perception nodes (single Python files, no colcon bui
   arc_avoidance.py          Adapter: topic mapping, virtual fence points, /tp/vfh relay
   kaboat2026/               Competition arc-bank node, unmodified copy
 sim/                        Launch file, WAM-V xacros, Rviz config, world (course copy)
-tools/                      run_trial.m (headless run), plot_run.m (figures), export_screens.m
-docs/results/               Logs and figures of the runs cited above (E3, E6, E7, E8)
+tools/                      run_trial.m (headless run), plot_run.m (figures), gcs_replay.m (GCS screenshot from a log), export_screens.m
+docs/results/               Logs and figures of the runs cited above (E3, E6–E9)
+docs/gcs/                   GCS screenshots (rendered with gcs_replay.m)
 docs/simulink/              Screenshots of every subsystem and the Stateflow chart
 docs/notes/README_ko.md     Original Korean notes (segment-by-segment details)
 ```
