@@ -1,6 +1,6 @@
 # KABOAT2026-VRX — Full-mission autonomy for a WAM-V in the Haeyangnuri VRX world
 
-Course project for *Autonomous Navigation Capstone Design 2* (2026 Fall). · [한국어](#한국어)
+Course project for *Autonomous Navigation Capstone Design 2* (2026 Fall). · [한국어](#빠른-실행)
 
 A three-thruster WAM-V runs the seven-segment KABOAT composite mission from the start line to the exit gate in one continuous, unattended run in Gazebo/VRX.
 Decision, guidance, control and thrust allocation live in **one Simulink model with a single Stateflow chart**; ROS 2 Python nodes only do perception and publish commands.
