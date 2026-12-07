@@ -1,0 +1,15 @@
+# MATLAB / Simulink build artifacts (regenerated on every run)
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.mexw64
+codegen/
++bus_conv_fcns/
+
+# Run logs (representative runs are copied to docs/results/)
+logs/
+
+# Python
+__pycache__/
+*.pyc

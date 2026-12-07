@@ -1,0 +1,670 @@
+<?xml version="1.0" ?>
+
+<sdf version="1.9">
+  <world name="haeyangnuri">
+
+    <physics name="4ms" type="dart">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <gui fullscreen="0">
+
+      <!-- 3D scene -->
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.4 0.4 0.4</ambient_light>
+        <background_color>0.8 0.8 0.8</background_color>
+        <camera_pose>-478.1 148.2 13.2 0 0.25 2.94</camera_pose>
+        <camera_clip>
+          <near>0.25</near>
+          <far>10000</far>
+        </camera_clip>
+      </plugin>
+
+      <!-- Plugins that add functionality to the scene -->
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu">
+        <gz-gui>
+          <property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="MarkerManager" name="Marker manager">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="SelectEntities" name="Select Entities">
+        <gz-gui>
+          <anchors target="Select entities">
+            <line own="right" target="right"/>
+            <line own="top" target="top"/>
+          </anchors>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="VisualizationCapabilities" name="Visualization Capabilities">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+
+      <plugin filename="Spawn" name="Spawn Entities">
+        <gz-gui>
+          <anchors target="Select entities">
+            <line own="right" target="right"/>
+            <line own="top" target="top"/>
+          </anchors>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+
+      <!-- World control -->
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="width">121</property>
+          <property type="double" key="z">1</property>
+
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>true</start_paused>
+        <use_event>true</use_event>
+
+      </plugin>
+
+      <!-- World statistics -->
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+
+      <!-- Insert simple shapes -->
+      <plugin filename="Shapes" name="Shapes">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">0</property>
+          <property key="y" type="double">0</property>
+          <property key="width" type="double">250</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#666666</property>
+        </gz-gui>
+      </plugin>
+
+      <!-- Insert lights -->
+      <plugin filename="Lights" name="Lights">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">250</property>
+          <property key="y" type="double">0</property>
+          <property key="width" type="double">150</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#666666</property>
+        </gz-gui>
+      </plugin>
+
+      <!-- Translate / rotate -->
+      <plugin filename="TransformControl" name="Transform control">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">0</property>
+          <property key="y" type="double">50</property>
+          <property key="width" type="double">250</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#777777</property>
+        </gz-gui>
+
+        <!-- disable legacy features used to connect this plugin to GzScene3D -->
+        <legacy>false</legacy>
+      </plugin>
+
+      <!-- Screenshot -->
+      <plugin filename="Screenshot" name="Screenshot">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">250</property>
+          <property key="y" type="double">50</property>
+          <property key="width" type="double">50</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#777777</property>
+        </gz-gui>
+      </plugin>
+
+      <!-- Video recorder -->
+      <plugin filename="VideoRecorder" name="VideoRecorder">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">300</property>
+          <property key="y" type="double">50</property>
+          <property key="width" type="double">50</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#777777</property>
+        </gz-gui>
+
+        <record_video>
+          <use_sim_time>true</use_sim_time>
+          <lockstep>true</lockstep>
+          <bitrate>4000000</bitrate>
+        </record_video>
+
+        <!-- disable legacy features used to connect this plugin to GzScene3D -->
+        <legacy>false</legacy>
+      </plugin>
+
+      <!-- Inspector -->
+      <plugin filename="ComponentInspector" name="Component inspector">
+        <gz-gui>
+          <property type="string" key="state">docked_collapsed</property>
+        </gz-gui>
+      </plugin>
+
+      <!-- Entity tree -->
+      <plugin filename="EntityTree" name="Entity tree">
+        <gz-gui>
+          <property type="string" key="state">docked_collapsed</property>
+        </gz-gui>
+      </plugin>
+
+      <!-- View angle -->
+      <plugin filename="ViewAngle" name="View angle">
+        <gz-gui>
+          <property type="string" key="state">docked_collapsed</property>
+        </gz-gui>
+
+        <!-- disable legacy features used to connect this plugin to GzScene3D -->
+        <legacy>false</legacy>
+      </plugin>
+
+    </gui>
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+      <disable_on_drained_battery>true</disable_on_drained_battery>
+    </plugin>
+    <plugin
+      filename="gz-sim-imu-system"
+      name="gz::sim::systems::Imu">
+    </plugin>
+    <plugin
+      filename="gz-sim-magnetometer-system"
+      name="gz::sim::systems::Magnetometer">
+    </plugin>
+    <plugin
+      filename="gz-sim-forcetorque-system"
+      name="gz::sim::systems::ForceTorque">
+    </plugin>
+    <plugin
+      filename="gz-sim-particle-emitter2-system"
+      name="gz::sim::systems::ParticleEmitter2">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+    <plugin
+      filename="gz-sim-contact-system"
+      name="gz::sim::systems::Contact">
+    </plugin>
+    <plugin
+      filename="gz-sim-navsat-system"
+      name="gz::sim::systems::NavSat">
+    </plugin>
+
+    <scene>
+      <sky></sky>
+      <grid>false</grid>
+      <ambient>1.0 1.0 1.0</ambient>
+      <background>0.8 0.8 0.8</background>
+    </scene>
+
+    <!-- 3·15 해양누리공원 (경남 창원시 마산합포구) 앞 수역
+         원점 = 코스 한가운데. OSM 공원 기준점에서 동쪽 160 m -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>35.1862095</latitude_deg>
+      <longitude_deg>128.5665903</longitude_deg>
+      <elevation>0.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- <include> 육지 삭제
+      <pose> 0 0 0.2 0 0 0 </pose>
+      <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/sydney_regatta</uri>
+    </include> -->
+
+    <include>
+      <name>Coast Waves</name>
+      <pose>0 0 0 0 0 0</pose>
+      <uri>coast_waves</uri>
+    </include>
+
+    <!-- ================= 육지 (OSM 실측 지형을 단순화) ================= -->
+    <!-- 3·15 해양누리공원 쪽 해안선 (OSM way 563718797) — 공원 땅 + 사석 호안 + 콘크리트 옹벽 -->
+    <model name="park_shore"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="park_fill0"><geometry><polyline><height>2.6</height><point>3.4 -580.8</point><point>-87.4 -393.4</point><point>-700.0 -393.4</point><point>-700.0 -580.8</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill1"><geometry><polyline><height>2.6</height><point>-87.4 -393.4</point><point>-143.7 -275.7</point><point>-700.0 -275.7</point><point>-700.0 -393.4</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill2"><geometry><polyline><height>2.6</height><point>-143.7 -275.7</point><point>-173.6 -212.7</point><point>-700.0 -212.7</point><point>-700.0 -275.7</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill3"><geometry><polyline><height>2.6</height><point>-173.6 -212.7</point><point>-183.8 -191.1</point><point>-700.0 -191.1</point><point>-700.0 -212.7</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill4"><geometry><polyline><height>2.6</height><point>-183.8 -191.1</point><point>-74.9 -106.2</point><point>-700.0 -106.2</point><point>-700.0 -191.1</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill5"><geometry><polyline><height>2.6</height><point>-74.9 -106.2</point><point>-74.0 -102.3</point><point>-700.0 -102.3</point><point>-700.0 -106.2</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill6"><geometry><polyline><height>2.6</height><point>-74.0 -102.3</point><point>-76.0 -98.5</point><point>-700.0 -98.5</point><point>-700.0 -102.3</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill7"><geometry><polyline><height>2.6</height><point>-76.0 -98.5</point><point>-151.4 0.5</point><point>-700.0 0.5</point><point>-700.0 -98.5</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill8"><geometry><polyline><height>2.6</height><point>-151.4 0.5</point><point>-192.7 54.7</point><point>-700.0 54.7</point><point>-700.0 0.5</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill9"><geometry><polyline><height>2.6</height><point>-192.7 54.7</point><point>-167.8 87.6</point><point>-700.0 87.6</point><point>-700.0 54.7</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill10"><geometry><polyline><height>2.6</height><point>-167.8 87.6</point><point>-120.9 149.7</point><point>-700.0 149.7</point><point>-700.0 87.6</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill11"><geometry><polyline><height>2.6</height><point>-120.9 149.7</point><point>-62.0 226.6</point><point>-700.0 226.6</point><point>-700.0 149.7</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill12"><geometry><polyline><height>2.6</height><point>-62.0 226.6</point><point>-65.4 229.6</point><point>-700.0 229.6</point><point>-700.0 226.6</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill13"><geometry><polyline><height>2.6</height><point>-65.4 229.6</point><point>-58.5 237.6</point><point>-700.0 237.6</point><point>-700.0 229.6</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill14"><geometry><polyline><height>2.6</height><point>-700.0 237.6</point><point>-700.0 235.8</point><point>-54.3 235.8</point><point>-58.5 237.6</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill15"><geometry><polyline><height>2.6</height><point>-54.3 235.8</point><point>-9.3 296.3</point><point>-700.0 296.3</point><point>-700.0 235.8</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="park_fill16"><geometry><polyline><height>2.6</height><point>-9.3 296.3</point><point>37.0 355.5</point><point>-700.0 355.5</point><point>-700.0 296.3</point></polyline></geometry><material><ambient>0.46 0.4 0.34 1.0</ambient><diffuse>0.46 0.4 0.34 1.0</diffuse></material></visual><visual name="p0_0"><pose>-45.599713315697024 -488.84415138241883 0.7000000000000001 0 0 2.02199</pose><geometry><box><size>212.23880522131313 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p0_0_c"><pose>-45.599713315697024 -488.84415138241883 0.7000000000000001 0 0 2.02199</pose><geometry><box><size>212.23880522131313 8.0 1.8</size></box></geometry></collision><visual name="p0_1"><pose>-50.99928328924256 -491.46037845604707 1.4 0 0 2.02199</pose><geometry><box><size>212.23880522131313 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p0_1_c"><pose>-50.99928328924256 -491.46037845604707 1.4 0 0 2.02199</pose><geometry><box><size>212.23880522131313 6.0 3.2</size></box></geometry></collision><visual name="p0_2"><pose>-74.39741984127322 -502.7973624417695 1.4 0 0 2.02199</pose><geometry><box><size>212.23880522131313 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p1_0"><pose>-119.15843311486944 -336.2760389495934 0.7000000000000001 0 0 2.01696</pose><geometry><box><size>134.47214262056093 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p1_0_c"><pose>-119.15843311486944 -336.2760389495934 0.7000000000000001 0 0 2.01696</pose><geometry><box><size>134.47214262056093 8.0 1.8</size></box></geometry></collision><visual name="p1_1"><pose>-124.5710827871736 -338.8650973739836 1.4 0 0 2.01696</pose><geometry><box><size>134.47214262056093 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p1_1_c"><pose>-124.5710827871736 -338.8650973739836 1.4 0 0 2.01696</pose><geometry><box><size>134.47214262056093 6.0 3.2</size></box></geometry></collision><visual name="p1_2"><pose>-148.02589803382492 -350.084350546341 1.4 0 0 2.01696</pose><geometry><box><size>134.47214262056093 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p2_0"><pose>-162.26366558302803 -245.91505715765933 0.7000000000000001 0 0 2.01392</pose><geometry><box><size>73.73528518619537 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p2_0_c"><pose>-162.26366558302803 -245.91505715765933 0.7000000000000001 0 0 2.01392</pose><geometry><box><size>73.73528518619537 8.0 1.8</size></box></geometry></collision><visual name="p2_1"><pose>-167.6841639575701 -248.48764289414834 1.4 0 0 2.01392</pose><geometry><box><size>73.73528518619537 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p2_1_c"><pose>-167.6841639575701 -248.48764289414834 1.4 0 0 2.01392</pose><geometry><box><size>73.73528518619537 6.0 3.2</size></box></geometry></collision><visual name="p2_2"><pose>-191.17299024725241 -259.63551441893406 1.4 0 0 2.01392</pose><geometry><box><size>73.73528518619537 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p3_0"><pose>-182.31699458698395 -203.6080252216313 0.7000000000000001 0 0 2.01198</pose><geometry><box><size>27.88723508487326 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p3_0_c"><pose>-182.31699458698395 -203.6080252216313 0.7000000000000001 0 0 2.01198</pose><geometry><box><size>27.88723508487326 8.0 1.8</size></box></geometry></collision><visual name="p3_1"><pose>-187.74248646745988 -206.17006305407827 1.4 0 0 2.01198</pose><geometry><box><size>27.88723508487326 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p3_1_c"><pose>-187.74248646745988 -206.17006305407827 1.4 0 0 2.01198</pose><geometry><box><size>27.88723508487326 6.0 3.2</size></box></geometry></collision><visual name="p3_2"><pose>-211.25295128285563 -217.27222699468186 1.4 0 0 2.01198</pose><geometry><box><size>27.88723508487326 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p4_0"><pose>-131.8093706891737 -145.49540084745567 0.7000000000000001 0 0 0.66219</pose><geometry><box><size>142.08410480573062 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p4_0_c"><pose>-131.8093706891737 -145.49540084745567 0.7000000000000001 0 0 0.66219</pose><geometry><box><size>142.08410480573062 8.0 1.8</size></box></geometry></collision><visual name="p4_1"><pose>-135.49842672293423 -140.7635021186392 1.4 0 0 0.66219</pose><geometry><box><size>142.08410480573062 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p4_1_c"><pose>-135.49842672293423 -140.7635021186392 1.4 0 0 0.66219</pose><geometry><box><size>142.08410480573062 6.0 3.2</size></box></geometry></collision><visual name="p4_2"><pose>-151.48433620256313 -120.25860762710104 1.4 0 0 0.66219</pose><geometry><box><size>142.08410480573062 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p5_0"><pose>-78.34756478277848 -103.35056197320496 0.7000000000000001 0 0 1.34400</pose><geometry><box><size>8.002499219237908 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p5_0_c"><pose>-78.34756478277848 -103.35056197320496 0.7000000000000001 0 0 1.34400</pose><geometry><box><size>8.002499219237908 8.0 1.8</size></box></geometry></collision><visual name="p5_1"><pose>-84.1939119569462 -102.00140493301241 1.4 0 0 1.34400</pose><geometry><box><size>8.002499219237908 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p5_1_c"><pose>-84.1939119569462 -102.00140493301241 1.4 0 0 1.34400</pose><geometry><box><size>8.002499219237908 6.0 3.2</size></box></geometry></collision><visual name="p5_2"><pose>-109.52808304500631 -96.15505775884466 1.4 0 0 1.34400</pose><geometry><box><size>8.002499219237908 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p6_0"><pose>-78.53967288952794 -102.2629857313305 0.7000000000000001 0 0 2.05527</pose><geometry><box><size>8.294182110716775 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p6_0_c"><pose>-78.53967288952794 -102.2629857313305 0.7000000000000001 0 0 2.05527</pose><geometry><box><size>8.294182110716775 8.0 1.8</size></box></geometry></collision><visual name="p6_1"><pose>-83.84918222381982 -105.05746432832623 1.4 0 0 2.05527</pose><geometry><box><size>8.294182110716775 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p6_1_c"><pose>-83.84918222381982 -105.05746432832623 1.4 0 0 2.05527</pose><geometry><box><size>8.294182110716775 6.0 3.2</size></box></geometry></collision><visual name="p6_2"><pose>-106.85705600575136 -117.16687158197442 1.4 0 0 2.05527</pose><geometry><box><size>8.294182110716775 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p7_0"><pose>-116.88216954445471 -51.423591754059444 0.7000000000000001 0 0 2.22169</pose><geometry><box><size>128.44340078927448 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p7_0_c"><pose>-116.88216954445471 -51.423591754059444 0.7000000000000001 0 0 2.22169</pose><geometry><box><size>128.44340078927448 8.0 1.8</size></box></geometry></collision><visual name="p7_1"><pose>-121.65542386113677 -55.058979385148604 1.4 0 0 2.22169</pose><geometry><box><size>128.44340078927448 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p7_1_c"><pose>-121.65542386113677 -55.058979385148604 1.4 0 0 2.22169</pose><geometry><box><size>128.44340078927448 6.0 3.2</size></box></geometry></collision><visual name="p7_2"><pose>-142.33952590009235 -70.81232578653498 1.4 0 0 2.22169</pose><geometry><box><size>128.44340078927448 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p8_0"><pose>-175.23159212408288 25.175650281833533 0.7000000000000001 0 0 2.22193</pose><geometry><box><size>72.1419841213917 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p8_0_c"><pose>-175.23159212408288 25.175650281833533 0.7000000000000001 0 0 2.22193</pose><geometry><box><size>72.1419841213917 8.0 1.8</size></box></geometry></collision><visual name="p8_1"><pose>-180.0039803102072 21.53912570458383 1.4 0 0 2.22193</pose><geometry><box><size>72.1419841213917 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p8_1_c"><pose>-180.0039803102072 21.53912570458383 1.4 0 0 2.22193</pose><geometry><box><size>72.1419841213917 6.0 3.2</size></box></geometry></collision><visual name="p8_2"><pose>-200.68432911674586 5.780852536501786 1.4 0 0 2.22193</pose><geometry><box><size>72.1419841213917 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p9_0"><pose>-183.43949945967336 73.56393728102937 0.7000000000000001 0 0 0.92293</pose><geometry><box><size>45.260392630221034 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p9_0_c"><pose>-183.43949945967336 73.56393728102937 0.7000000000000001 0 0 0.92293</pose><geometry><box><size>45.260392630221034 8.0 1.8</size></box></geometry></collision><visual name="p9_1"><pose>-188.22374864918336 77.18484320257342 1.4 0 0 0.92293</pose><geometry><box><size>45.260392630221034 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p9_1_c"><pose>-188.22374864918336 77.18484320257342 1.4 0 0 0.92293</pose><geometry><box><size>45.260392630221034 6.0 3.2</size></box></geometry></collision><visual name="p9_2"><pose>-208.9554951370601 92.87543552926431 1.4 0 0 0.92293</pose><geometry><box><size>45.260392630221034 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p10_0"><pose>-147.5419636805482 121.06067788434315 0.7000000000000001 0 0 0.92395</pose><geometry><box><size>81.8204343344343 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p10_0_c"><pose>-147.5419636805482 121.06067788434315 0.7000000000000001 0 0 0.92395</pose><geometry><box><size>81.8204343344343 8.0 1.8</size></box></geometry></collision><visual name="p10_1"><pose>-152.3299092013705 124.6766947108579 1.4 0 0 0.92395</pose><geometry><box><size>81.8204343344343 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p10_1_c"><pose>-152.3299092013705 124.6766947108579 1.4 0 0 0.92395</pose><geometry><box><size>81.8204343344343 6.0 3.2</size></box></geometry></collision><visual name="p10_2"><pose>-173.07767312493377 140.34610095908846 1.4 0 0 0.92395</pose><geometry><box><size>81.8204343344343 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p11_0"><pose>-94.6255549973817 190.5822521371363 0.7000000000000001 0 0 0.91718</pose><geometry><box><size>100.86495754399525 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p11_0_c"><pose>-94.6255549973817 190.5822521371363 0.7000000000000001 0 0 0.91718</pose><geometry><box><size>100.86495754399525 8.0 1.8</size></box></geometry></collision><visual name="p11_1"><pose>-99.38888749345425 194.23063034284075 1.4 0 0 0.91718</pose><geometry><box><size>100.86495754399525 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p11_1_c"><pose>-99.38888749345425 194.23063034284075 1.4 0 0 0.91718</pose><geometry><box><size>100.86495754399525 6.0 3.2</size></box></geometry></collision><visual name="p11_2"><pose>-120.02999497643528 210.04026923422674 1.4 0 0 0.91718</pose><geometry><box><size>100.86495754399525 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p12_0"><pose>-66.34648654834739 225.10064857853962 0.7000000000000001 0 0 2.41861</pose><geometry><box><size>8.534313619501859 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p12_0_c"><pose>-66.34648654834739 225.10064857853962 0.7000000000000001 0 0 2.41861</pose><geometry><box><size>8.534313619501859 8.0 1.8</size></box></geometry></collision><visual name="p12_1"><pose>-70.31621637086846 220.60162144634907 1.4 0 0 2.41861</pose><geometry><box><size>8.534313619501859 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p12_1_c"><pose>-70.31621637086846 220.60162144634907 1.4 0 0 2.41861</pose><geometry><box><size>8.534313619501859 6.0 3.2</size></box></geometry></collision><visual name="p12_2"><pose>-87.51837893512645 201.10583720685665 1.4 0 0 2.41861</pose><geometry><box><size>8.534313619501859 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p13_0"><pose>-64.97899407807094 236.2125073923362 0.7000000000000001 0 0 0.85909</pose><geometry><box><size>14.56456340792179 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p13_0_c"><pose>-64.97899407807094 236.2125073923362 0.7000000000000001 0 0 0.85909</pose><geometry><box><size>14.56456340792179 8.0 1.8</size></box></geometry></collision><visual name="p13_1"><pose>-69.52248519517734 240.13126848084045 1.4 0 0 0.85909</pose><geometry><box><size>14.56456340792179 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p13_1_c"><pose>-69.52248519517734 240.13126848084045 1.4 0 0 0.85909</pose><geometry><box><size>14.56456340792179 6.0 3.2</size></box></geometry></collision><visual name="p13_2"><pose>-89.21094670263841 257.11256653102566 1.4 0 0 0.85909</pose><geometry><box><size>14.56456340792179 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p14_0"><pose>-54.824322805683344 240.37658012007222 0.7000000000000001 0 0 -0.40489</pose><geometry><box><size>8.56946386351834 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p14_0_c"><pose>-54.824322805683344 240.37658012007222 0.7000000000000001 0 0 -0.40489</pose><geometry><box><size>8.56946386351834 8.0 1.8</size></box></geometry></collision><visual name="p14_1"><pose>-52.460807014208356 245.8914503001806 1.4 0 0 -0.40489</pose><geometry><box><size>8.56946386351834 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p14_1_c"><pose>-52.460807014208356 245.8914503001806 1.4 0 0 -0.40489</pose><geometry><box><size>8.56946386351834 6.0 3.2</size></box></geometry></collision><visual name="p14_2"><pose>-42.21890525115008 269.7892210806501 1.4 0 0 -0.40489</pose><geometry><box><size>8.56946386351834 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p15_0"><pose>-35.00952366723303 268.43724900868574 0.7000000000000001 0 0 0.93127</pose><geometry><box><size>79.40059681461415 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p15_0_c"><pose>-35.00952366723303 268.43724900868574 0.7000000000000001 0 0 0.93127</pose><geometry><box><size>79.40059681461415 8.0 1.8</size></box></geometry></collision><visual name="p15_1"><pose>-39.82380916808259 272.01812252171436 1.4 0 0 0.93127</pose><geometry><box><size>79.40059681461415 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p15_1_c"><pose>-39.82380916808259 272.01812252171436 1.4 0 0 0.93127</pose><geometry><box><size>79.40059681461415 6.0 3.2</size></box></geometry></collision><visual name="p15_2"><pose>-60.68571300509733 287.53524107817157 1.4 0 0 0.93127</pose><geometry><box><size>79.40059681461415 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual><visual name="p16_0"><pose>10.69919397708667 328.3642283591366 0.7000000000000001 0 0 0.90707</pose><geometry><box><size>79.15537239612347 8.0 1.8</size></box></geometry><material><ambient>0.45 0.44 0.41 1.0</ambient><diffuse>0.45 0.44 0.41 1.0</diffuse></material></visual><collision name="p16_0_c"><pose>10.69919397708667 328.3642283591366 0.7000000000000001 0 0 0.90707</pose><geometry><box><size>79.15537239612347 8.0 1.8</size></box></geometry></collision><visual name="p16_1"><pose>5.9729849427166775 332.0605708978415 1.4 0 0 0.90707</pose><geometry><box><size>79.15537239612347 6.0 3.2</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="p16_1_c"><pose>5.9729849427166775 332.0605708978415 1.4 0 0 0.90707</pose><geometry><box><size>79.15537239612347 6.0 3.2</size></box></geometry></collision><visual name="p16_2"><pose>-14.50725420621996 348.0780552322294 1.4 0 0 0.90707</pose><geometry><box><size>79.15537239612347 46.0 3.0</size></box></geometry><material><ambient>0.48 0.42 0.36 1.0</ambient><diffuse>0.48 0.42 0.36 1.0</diffuse></material></visual></link>
+    </model>
+    <!-- 마산해양신도시 매립지 서쪽 호안 (OSM way 563718811) -->
+    <model name="island_shore"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="isle_fill0"><geometry><polyline><height>2.2</height><point>98.3 335.4</point><point>84.3 299.5</point><point>700.0 299.5</point><point>700.0 335.4</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill1"><geometry><polyline><height>2.2</height><point>84.3 299.5</point><point>78.6 259.1</point><point>700.0 259.1</point><point>700.0 299.5</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill2"><geometry><polyline><height>2.2</height><point>78.6 259.1</point><point>89.9 165.5</point><point>700.0 165.5</point><point>700.0 259.1</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill3"><geometry><polyline><height>2.2</height><point>89.9 165.5</point><point>112.3 128.5</point><point>700.0 128.5</point><point>700.0 165.5</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill4"><geometry><polyline><height>2.2</height><point>112.3 128.5</point><point>133.6 71.9</point><point>700.0 71.9</point><point>700.0 128.5</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill5"><geometry><polyline><height>2.2</height><point>133.6 71.9</point><point>137.2 52.3</point><point>700.0 52.3</point><point>700.0 71.9</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill6"><geometry><polyline><height>2.2</height><point>137.2 52.3</point><point>138.1 47.2</point><point>700.0 47.2</point><point>700.0 52.3</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill7"><geometry><polyline><height>2.2</height><point>138.1 47.2</point><point>81.4 -205.1</point><point>700.0 -205.1</point><point>700.0 47.2</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill8"><geometry><polyline><height>2.2</height><point>81.4 -205.1</point><point>61.3 -253.9</point><point>700.0 -253.9</point><point>700.0 -205.1</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill9"><geometry><polyline><height>2.2</height><point>61.3 -253.9</point><point>13.0 -300.4</point><point>700.0 -300.4</point><point>700.0 -253.9</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill10"><geometry><polyline><height>2.2</height><point>13.0 -300.4</point><point>-7.7 -332.3</point><point>700.0 -332.3</point><point>700.0 -300.4</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill11"><geometry><polyline><height>2.2</height><point>-7.7 -332.3</point><point>-10.5 -371.0</point><point>700.0 -371.0</point><point>700.0 -332.3</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="isle_fill12"><geometry><polyline><height>2.2</height><point>-10.5 -371.0</point><point>1.3 -424.8</point><point>700.0 -424.8</point><point>700.0 -371.0</point></polyline></geometry><material><ambient>0.56 0.55 0.51 1.0</ambient><diffuse>0.56 0.55 0.51 1.0</diffuse></material></visual><visual name="i0_0"><pose>94.09499001933486 316.3600317473346 1.0999999999999999 0 0 -1.94263</pose><geometry><box><size>42.533232410479116 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i0_0_c"><pose>94.09499001933486 316.3600317473346 1.0999999999999999 0 0 -1.94263</pose><geometry><box><size>42.533232410479116 6.0 2.6</size></box></geometry></collision><visual name="i1_0"><pose>84.4205793127197 278.8808836118193 1.0999999999999999 0 0 -1.71096</pose><geometry><box><size>44.80012254883554 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i1_0_c"><pose>84.4205793127197 278.8808836118193 1.0999999999999999 0 0 -1.71096</pose><geometry><box><size>44.80012254883554 6.0 2.6</size></box></geometry></collision><visual name="i2_0"><pose>87.22837378452436 212.6595686299693 1.0999999999999999 0 0 -1.45065</pose><geometry><box><size>98.27963725004464 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i2_0_c"><pose>87.22837378452436 212.6595686299693 1.0999999999999999 0 0 -1.45065</pose><geometry><box><size>98.27963725004464 6.0 2.6</size></box></geometry></collision><visual name="i3_0"><pose>103.66633851088166 148.55367520658783 1.0999999999999999 0 0 -1.02641</pose><geometry><box><size>47.25228317672952 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i3_0_c"><pose>103.66633851088166 148.55367520658783 1.0999999999999999 0 0 -1.02641</pose><geometry><box><size>47.25228317672952 6.0 2.6</size></box></geometry></collision><visual name="i4_0"><pose>125.75776244983577 101.25663145197001 1.0999999999999999 0 0 -1.21086</pose><geometry><box><size>64.47520152922186 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i4_0_c"><pose>125.75776244983577 101.25663145197001 1.0999999999999999 0 0 -1.21086</pose><geometry><box><size>64.47520152922186 6.0 2.6</size></box></geometry></collision><visual name="i5_0"><pose>138.35064149869606 62.641954560985 1.0999999999999999 0 0 -1.38915</pose><geometry><box><size>23.927869931329848 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i5_0_c"><pose>138.35064149869606 62.641954560985 1.0999999999999999 0 0 -1.38915</pose><geometry><box><size>23.927869931329848 6.0 2.6</size></box></geometry></collision><visual name="i6_0"><pose>140.60435067645378 50.27135600172715 1.0999999999999999 0 0 -1.39612</pose><geometry><box><size>9.178802950489615 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i6_0_c"><pose>140.60435067645378 50.27135600172715 1.0999999999999999 0 0 -1.39612</pose><geometry><box><size>9.178802950489615 6.0 2.6</size></box></geometry></collision><visual name="i7_0"><pose>112.67699687744339 -79.60779121264778 1.0999999999999999 0 0 -1.79186</pose><geometry><box><size>262.5926913120323 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i7_0_c"><pose>112.67699687744339 -79.60779121264778 1.0999999999999999 0 0 -1.79186</pose><geometry><box><size>262.5926913120323 6.0 2.6</size></box></geometry></collision><visual name="i8_0"><pose>74.1239165594294 -230.6425353041912 1.0999999999999999 0 0 -1.96151</pose><geometry><box><size>56.7773625714662 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i8_0_c"><pose>74.1239165594294 -230.6425353041912 1.0999999999999999 0 0 -1.96151</pose><geometry><box><size>56.7773625714662 6.0 2.6</size></box></geometry></collision><visual name="i9_0"><pose>39.230667082824716 -279.3112090344179 1.0999999999999999 0 0 -2.37518</pose><geometry><box><size>71.04580523791176 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i9_0_c"><pose>39.230667082824716 -279.3112090344179 1.0999999999999999 0 0 -2.37518</pose><geometry><box><size>71.04580523791176 6.0 2.6</size></box></geometry></collision><visual name="i10_0"><pose>5.166591785762567 -317.9830235098836 1.0999999999999999 0 0 -2.14640</pose><geometry><box><size>42.027621540138455 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i10_0_c"><pose>5.166591785762567 -317.9830235098836 1.0999999999999999 0 0 -2.14640</pose><geometry><box><size>42.027621540138455 6.0 2.6</size></box></geometry></collision><visual name="i11_0"><pose>-6.107821398411566 -351.8664883742751 1.0999999999999999 0 0 -1.64302</pose><geometry><box><size>42.801159776480894 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i11_0_c"><pose>-6.107821398411566 -351.8664883742751 1.0999999999999999 0 0 -1.64302</pose><geometry><box><size>42.801159776480894 6.0 2.6</size></box></geometry></collision><visual name="i12_0"><pose>-1.6696557302776802 -397.25728508582296 1.0999999999999999 0 0 -1.35488</pose><geometry><box><size>59.07885256611653 6.0 2.6</size></box></geometry><material><ambient>0.62 0.62 0.6 1.0</ambient><diffuse>0.62 0.62 0.6 1.0</diffuse></material></visual><collision name="i12_0_c"><pose>-1.6696557302776802 -397.25728508582296 1.0999999999999999 0 0 -1.35488</pose><geometry><box><size>59.07885256611653 6.0 2.6</size></box></geometry></collision></link>
+    </model>
+
+    <!-- ================= 코스 ================= -->
+    <!-- ===== 항로추종 게이트 (남 -> 북). 우현 빨강 · 좌현 초록 ===== -->
+    <model name="gate1_red">
+      <static>true</static>
+      <pose>4.5 -26.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate1_green">
+      <static>true</static>
+      <pose>-4.5 -26.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate2_red">
+      <static>true</static>
+      <pose>7.1 -20.5 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate2_green">
+      <static>true</static>
+      <pose>-1.9 -20.5 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate3_red">
+      <static>true</static>
+      <pose>7.1 -15.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate3_green">
+      <static>true</static>
+      <pose>-1.9 -15.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate4_red">
+      <static>true</static>
+      <pose>4.5 -9.5 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate4_green">
+      <static>true</static>
+      <pose>-4.5 -9.5 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate5_red">
+      <static>true</static>
+      <pose>1.9 -4.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate5_green">
+      <static>true</static>
+      <pose>-7.1 -4.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate6_red">
+      <static>true</static>
+      <pose>1.9 1.5 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="gate6_green">
+      <static>true</static>
+      <pose>-7.1 1.5 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <!-- ===== WP1 위치유지 (0.0, 10.0) ===== -->
+    <model name="wp1_buoy">
+      <static>true</static>
+      <pose>0.0 10.0 0.5 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.5</radius></sphere></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.5</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <!-- wp1_area 위치유지 영역 반경 5.0 m (충돌체 없음) -->
+    <model name="wp1_area"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="s00"><pose>5.000 10.000 0.3 0 0 1.5708</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s01"><pose>4.924 10.868 0.3 0 0 1.7453</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s02"><pose>4.698 11.710 0.3 0 0 1.9199</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s03"><pose>4.330 12.500 0.3 0 0 2.0944</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s04"><pose>3.830 13.214 0.3 0 0 2.2689</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s05"><pose>3.214 13.830 0.3 0 0 2.4435</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s06"><pose>2.500 14.330 0.3 0 0 2.6180</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s07"><pose>1.710 14.698 0.3 0 0 2.7925</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s08"><pose>0.868 14.924 0.3 0 0 2.9671</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s09"><pose>0.000 15.000 0.3 0 0 3.1416</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s10"><pose>-0.868 14.924 0.3 0 0 3.3161</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s11"><pose>-1.710 14.698 0.3 0 0 3.4907</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s12"><pose>-2.500 14.330 0.3 0 0 3.6652</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s13"><pose>-3.214 13.830 0.3 0 0 3.8397</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s14"><pose>-3.830 13.214 0.3 0 0 4.0143</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s15"><pose>-4.330 12.500 0.3 0 0 4.1888</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s16"><pose>-4.698 11.710 0.3 0 0 4.3633</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s17"><pose>-4.924 10.868 0.3 0 0 4.5379</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s18"><pose>-5.000 10.000 0.3 0 0 4.7124</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s19"><pose>-4.924 9.132 0.3 0 0 4.8869</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s20"><pose>-4.698 8.290 0.3 0 0 5.0615</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s21"><pose>-4.330 7.500 0.3 0 0 5.2360</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s22"><pose>-3.830 6.786 0.3 0 0 5.4105</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s23"><pose>-3.214 6.170 0.3 0 0 5.5851</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s24"><pose>-2.500 5.670 0.3 0 0 5.7596</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s25"><pose>-1.710 5.302 0.3 0 0 5.9341</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s26"><pose>-0.868 5.076 0.3 0 0 6.1087</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s27"><pose>-0.000 5.000 0.3 0 0 6.2832</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s28"><pose>0.868 5.076 0.3 0 0 6.4577</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s29"><pose>1.710 5.302 0.3 0 0 6.6323</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s30"><pose>2.500 5.670 0.3 0 0 6.8068</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s31"><pose>3.214 6.170 0.3 0 0 6.9813</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s32"><pose>3.830 6.786 0.3 0 0 7.1558</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s33"><pose>4.330 7.500 0.3 0 0 7.3304</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s34"><pose>4.698 8.290 0.3 0 0 7.5049</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s35"><pose>4.924 9.132 0.3 0 0 7.6794</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual></link>
+    </model>
+    <!-- 도킹 스테이션 3 베이 — 베이 8.0 W x 7.0 D m, 개구부 남향 -->
+    <model name="haeyang_dock"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="back"><pose>0.0 29.8 1.0 0 0 0.00000</pose><geometry><box><size>26.4 0.6 2.0</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><collision name="back_c"><pose>0.0 29.8 1.0 0 0 0.00000</pose><geometry><box><size>26.4 0.6 2.0</size></box></geometry></collision><visual name="div0"><pose>-12.899999999999999 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><collision name="div0_c"><pose>-12.899999999999999 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry></collision><visual name="div1"><pose>-4.3 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><collision name="div1_c"><pose>-4.3 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry></collision><visual name="div2"><pose>4.3 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><collision name="div2_c"><pose>4.3 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry></collision><visual name="div3"><pose>12.899999999999999 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><collision name="div3_c"><pose>12.899999999999999 26.0 1.0 0 0 0.00000</pose><geometry><box><size>0.6 7.0 2.0</size></box></geometry></collision><visual name="deck0"><pose>-12.899999999999999 26.0 0.25 0 0 0.00000</pose><geometry><box><size>1.5 7.0 0.5</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><visual name="deck1"><pose>12.899999999999999 26.0 0.25 0 0 0.00000</pose><geometry><box><size>1.5 7.0 0.5</size></box></geometry><material><ambient>0.13 0.17 0.6 1.0</ambient><diffuse>0.13 0.17 0.6 1.0</diffuse></material></visual><visual name="post00"><pose>-9.35 29.48 2.15 0 0 0.00000</pose><geometry><box><size>0.12 0.12 2.3</size></box></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual><visual name="post01"><pose>-7.85 29.48 2.15 0 0 0.00000</pose><geometry><box><size>0.12 0.12 2.3</size></box></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual><visual name="plate0"><pose>-8.6 29.38 3.0 0 0 0</pose><geometry><box><size>1.8 0.08 1.8</size></box></geometry><material><ambient>0.97 0.97 0.95 1.0</ambient><diffuse>0.97 0.97 0.95 1.0</diffuse></material></visual><visual name="sym0_0"><pose>-8.6 29.32 3.0 0 0 0</pose><geometry><box><size>1.0 0.04 1.0</size></box></geometry><material><ambient>0.08 0.18 0.8 1.0</ambient><diffuse>0.08 0.18 0.8 1.0</diffuse></material></visual><visual name="post10"><pose>-0.75 29.48 2.15 0 0 0.00000</pose><geometry><box><size>0.12 0.12 2.3</size></box></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual><visual name="post11"><pose>0.75 29.48 2.15 0 0 0.00000</pose><geometry><box><size>0.12 0.12 2.3</size></box></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual><visual name="plate1"><pose>0.0 29.38 3.0 0 0 0</pose><geometry><box><size>1.8 0.08 1.8</size></box></geometry><material><ambient>0.97 0.97 0.95 1.0</ambient><diffuse>0.97 0.97 0.95 1.0</diffuse></material></visual><visual name="sym1_0"><pose>0.0 29.32 3.0 1.5707963 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.04</length></cylinder></geometry><material><ambient>0.05 0.55 0.2 1.0</ambient><diffuse>0.05 0.55 0.2 1.0</diffuse></material></visual><visual name="post20"><pose>7.85 29.48 2.15 0 0 0.00000</pose><geometry><box><size>0.12 0.12 2.3</size></box></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual><visual name="post21"><pose>9.35 29.48 2.15 0 0 0.00000</pose><geometry><box><size>0.12 0.12 2.3</size></box></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual><visual name="plate2"><pose>8.6 29.38 3.0 0 0 0</pose><geometry><box><size>1.8 0.08 1.8</size></box></geometry><material><ambient>0.97 0.97 0.95 1.0</ambient><diffuse>0.97 0.97 0.95 1.0</diffuse></material></visual><visual name="sym2_0"><pose>8.6 29.32 2.550 0 0 0</pose><geometry><box><size>1.092 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_1"><pose>8.6 29.32 2.650 0 0 0</pose><geometry><box><size>0.977 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_2"><pose>8.6 29.32 2.750 0 0 0</pose><geometry><box><size>0.862 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_3"><pose>8.6 29.32 2.850 0 0 0</pose><geometry><box><size>0.747 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_4"><pose>8.6 29.32 2.950 0 0 0</pose><geometry><box><size>0.632 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_5"><pose>8.6 29.32 3.050 0 0 0</pose><geometry><box><size>0.517 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_6"><pose>8.6 29.32 3.150 0 0 0</pose><geometry><box><size>0.402 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_7"><pose>8.6 29.32 3.250 0 0 0</pose><geometry><box><size>0.287 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_8"><pose>8.6 29.32 3.350 0 0 0</pose><geometry><box><size>0.173 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual><visual name="sym2_9"><pose>8.6 29.32 3.450 0 0 0</pose><geometry><box><size>0.058 0.04 0.100</size></box></geometry><material><ambient>0.85 0.12 0.1 1.0</ambient><diffuse>0.85 0.12 0.1 1.0</diffuse></material></visual></link>
+    </model>
+    <!-- ===== 탐색 부표 — 빨강·초록 우현선회 / 노랑 좌현선회 ===== -->
+    <model name="search_red">
+      <static>true</static>
+      <pose>-31.0 28.0 1.0 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.6</radius><length>2.0</length></cylinder></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><cylinder><radius>0.6</radius><length>2.0</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <model name="search_green">
+      <static>true</static>
+      <pose>-57.0 23.0 1.0 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.6</radius><length>2.0</length></cylinder></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><cylinder><radius>0.6</radius><length>2.0</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <model name="search_yellow">
+      <static>true</static>
+      <pose>-42.0 7.0 1.0 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.6</radius><length>2.0</length></cylinder></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><cylinder><radius>0.6</radius><length>2.0</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <!-- ===== WP2 위치유지 (-20.0, -14.0) ===== -->
+    <model name="wp2_buoy">
+      <static>true</static>
+      <pose>-20.0 -14.0 0.5 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.5</radius></sphere></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.5</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <!-- wp2_area 위치유지 영역 반경 5.0 m (충돌체 없음) -->
+    <model name="wp2_area"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="s00"><pose>-15.000 -14.000 0.3 0 0 1.5708</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s01"><pose>-15.076 -13.132 0.3 0 0 1.7453</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s02"><pose>-15.302 -12.290 0.3 0 0 1.9199</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s03"><pose>-15.670 -11.500 0.3 0 0 2.0944</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s04"><pose>-16.170 -10.786 0.3 0 0 2.2689</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s05"><pose>-16.786 -10.170 0.3 0 0 2.4435</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s06"><pose>-17.500 -9.670 0.3 0 0 2.6180</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s07"><pose>-18.290 -9.302 0.3 0 0 2.7925</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s08"><pose>-19.132 -9.076 0.3 0 0 2.9671</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s09"><pose>-20.000 -9.000 0.3 0 0 3.1416</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s10"><pose>-20.868 -9.076 0.3 0 0 3.3161</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s11"><pose>-21.710 -9.302 0.3 0 0 3.4907</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s12"><pose>-22.500 -9.670 0.3 0 0 3.6652</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s13"><pose>-23.214 -10.170 0.3 0 0 3.8397</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s14"><pose>-23.830 -10.786 0.3 0 0 4.0143</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s15"><pose>-24.330 -11.500 0.3 0 0 4.1888</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s16"><pose>-24.698 -12.290 0.3 0 0 4.3633</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s17"><pose>-24.924 -13.132 0.3 0 0 4.5379</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s18"><pose>-25.000 -14.000 0.3 0 0 4.7124</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s19"><pose>-24.924 -14.868 0.3 0 0 4.8869</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s20"><pose>-24.698 -15.710 0.3 0 0 5.0615</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s21"><pose>-24.330 -16.500 0.3 0 0 5.2360</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s22"><pose>-23.830 -17.214 0.3 0 0 5.4105</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s23"><pose>-23.214 -17.830 0.3 0 0 5.5851</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s24"><pose>-22.500 -18.330 0.3 0 0 5.7596</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s25"><pose>-21.710 -18.698 0.3 0 0 5.9341</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s26"><pose>-20.868 -18.924 0.3 0 0 6.1087</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s27"><pose>-20.000 -19.000 0.3 0 0 6.2832</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s28"><pose>-19.132 -18.924 0.3 0 0 6.4577</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s29"><pose>-18.290 -18.698 0.3 0 0 6.6323</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s30"><pose>-17.500 -18.330 0.3 0 0 6.8068</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s31"><pose>-16.786 -17.830 0.3 0 0 6.9813</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s32"><pose>-16.170 -17.214 0.3 0 0 7.1558</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s33"><pose>-15.670 -16.500 0.3 0 0 7.3304</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s34"><pose>-15.302 -15.710 0.3 0 0 7.5049</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual><visual name="s35"><pose>-15.076 -14.868 0.3 0 0 7.6794</pose><geometry><box><size>0.654 0.18 0.12</size></box></geometry><material><ambient>0.95 0.45 0.1 0.45</ambient><diffuse>0.95 0.45 0.1 0.45</diffuse></material><transparency>0.55</transparency></visual></link>
+    </model>
+    <!-- 경계 로프 (노란 부표) — 넘으면 실격 -->
+    <model name="obs_boundary"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="rope0"><pose>-50.0 -8.0 0.3 0 0 3.14159</pose><geometry><box><size>40.0 0.07 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_0"><pose>-30.00 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_1"><pose>-33.08 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_2"><pose>-36.15 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_3"><pose>-39.23 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_4"><pose>-42.31 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_5"><pose>-45.38 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_6"><pose>-48.46 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_7"><pose>-51.54 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_8"><pose>-54.62 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_9"><pose>-57.69 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_10"><pose>-60.77 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_11"><pose>-63.85 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_12"><pose>-66.92 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f0_13"><pose>-70.00 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rope1"><pose>-50.0 -46.0 0.3 0 0 3.14159</pose><geometry><box><size>40.0 0.07 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_0"><pose>-30.00 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_1"><pose>-33.08 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_2"><pose>-36.15 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_3"><pose>-39.23 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_4"><pose>-42.31 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_5"><pose>-45.38 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_6"><pose>-48.46 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_7"><pose>-51.54 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_8"><pose>-54.62 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_9"><pose>-57.69 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_10"><pose>-60.77 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_11"><pose>-63.85 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_12"><pose>-66.92 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f1_13"><pose>-70.00 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rope2"><pose>-30.0 -33.5 0.3 0 0 1.57080</pose><geometry><box><size>25.0 0.07 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_0"><pose>-30.00 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_1"><pose>-30.00 -42.88 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_2"><pose>-30.00 -39.75 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_3"><pose>-30.00 -36.62 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_4"><pose>-30.00 -33.50 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_5"><pose>-30.00 -30.38 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_6"><pose>-30.00 -27.25 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_7"><pose>-30.00 -24.12 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f2_8"><pose>-30.00 -21.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rope3"><pose>-30.0 -8.5 0.3 0 0 1.57080</pose><geometry><box><size>1.0 0.07 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f3_0"><pose>-30.00 -9.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f3_1"><pose>-30.00 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rope4"><pose>-70.0 -45.5 0.3 0 0 1.57080</pose><geometry><box><size>1.0 0.07 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f4_0"><pose>-70.00 -46.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f4_1"><pose>-70.00 -45.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rope5"><pose>-70.0 -20.5 0.3 0 0 1.57080</pose><geometry><box><size>25.0 0.07 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_0"><pose>-70.00 -33.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_1"><pose>-70.00 -29.88 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_2"><pose>-70.00 -26.75 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_3"><pose>-70.00 -23.62 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_4"><pose>-70.00 -20.50 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_5"><pose>-70.00 -17.38 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_6"><pose>-70.00 -14.25 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_7"><pose>-70.00 -11.12 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="f5_8"><pose>-70.00 -8.00 0.22 0 0 0</pose><geometry><sphere><radius>0.25</radius></sphere></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual></link>
+    </model>
+    <!-- ===== 장애물 구간 — 긴 부유 차단벽 · 흰 돔 부표 · 주황 기둥 ===== -->
+    <!-- 부유 차단벽(사다리) 22.0 m + 양 끝 돔 펜더  — 영상 그대로 -->
+    <model name="barrier1"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="hull"><pose>-34.0 -33.5 0.5499999999999999 0 0 1.59174</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="hull_c"><pose>-34.0 -33.5 0.5499999999999999 0 0 1.59174</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry></collision><visual name="rail0"><pose>-33.63008114711431 -33.492251304643155 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rail1"><pose>-34.36991885288569 -33.507748695356845 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung0"><pose>-33.76963338128307 -44.4975875182233 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung1"><pose>-33.79522967225162 -43.27563334953182 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung2"><pose>-33.820825963220166 -42.05367918084035 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung3"><pose>-33.84642225418872 -40.831725012148866 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung4"><pose>-33.87201854515726 -39.60977084345739 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung5"><pose>-33.89761483612581 -38.387816674765915 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung6"><pose>-33.923211127094355 -37.16586250607443 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung7"><pose>-33.948807418062906 -35.94390833738296 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung8"><pose>-33.97440370903145 -34.721954168691475 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung9"><pose>-34.0 -33.5 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung10"><pose>-34.02559629096855 -32.278045831308525 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung11"><pose>-34.051192581937094 -31.056091662617042 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung12"><pose>-34.076788872905645 -29.834137493925567 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung13"><pose>-34.10238516387419 -28.61218332523409 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung14"><pose>-34.12798145484274 -27.39022915654261 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung15"><pose>-34.15357774581128 -26.168274987851134 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung16"><pose>-34.179174036779834 -24.946320819159652 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung17"><pose>-34.20477032774838 -23.724366650468177 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung18"><pose>-34.23036661871693 -22.5024124817767 1.2249999999999999 0 0 1.59174</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="fender0"><pose>-33.77 -44.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc0"><pose>-33.77 -44.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision><visual name="fender1"><pose>-34.23 -22.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc1"><pose>-34.23 -22.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision></link>
+    </model>
+    <!-- 부유 차단벽(사다리) 22.0 m + 양 끝 돔 펜더  — 영상 그대로 -->
+    <model name="barrier2"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="hull"><pose>-44.0 -20.5 0.5499999999999999 0 0 1.54636</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="hull_c"><pose>-44.0 -20.5 0.5499999999999999 0 0 1.54636</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry></collision><visual name="rail0"><pose>-43.63011044878096 -20.50903990591648 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rail1"><pose>-44.36988955121904 -20.49096009408352 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung0"><pose>-44.26875395967919 -31.496716387593015 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung1"><pose>-44.23889240860372 -30.27485901119379 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung2"><pose>-44.209030857528255 -29.05300163479457 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung3"><pose>-44.17916930645279 -27.831144258395344 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung4"><pose>-44.14930775537732 -26.60928688199612 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung5"><pose>-44.11944620430186 -25.387429505596895 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung6"><pose>-44.089584653226396 -24.16557212919767 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung7"><pose>-44.05972310215093 -22.94371475279845 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung8"><pose>-44.02986155107546 -21.721857376399225 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung9"><pose>-44.0 -20.5 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung10"><pose>-43.97013844892454 -19.278142623600775 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung11"><pose>-43.94027689784907 -18.05628524720155 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung12"><pose>-43.910415346773604 -16.83442787080233 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung13"><pose>-43.88055379569814 -15.612570494403105 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung14"><pose>-43.85069224462268 -14.39071311800388 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung15"><pose>-43.82083069354721 -13.16885574160466 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung16"><pose>-43.790969142471745 -11.946998365205431 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung17"><pose>-43.76110759139628 -10.725140988806208 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung18"><pose>-43.73124604032081 -9.503283612406985 1.2249999999999999 0 0 1.54636</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="fender0"><pose>-44.27 -31.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc0"><pose>-44.27 -31.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision><visual name="fender1"><pose>-43.73 -9.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc1"><pose>-43.73 -9.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision></link>
+    </model>
+    <!-- 부유 차단벽(사다리) 22.0 m + 양 끝 돔 펜더  — 영상 그대로 -->
+    <model name="barrier3"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="hull"><pose>-54.0 -33.5 0.5499999999999999 0 0 1.59872</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="hull_c"><pose>-54.0 -33.5 0.5499999999999999 0 0 1.59872</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry></collision><visual name="rail0"><pose>-53.63014425743507 -33.48966899367228 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rail1"><pose>-54.36985574256493 -33.51033100632772 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung0"><pose>-53.692861974040746 -44.4957112654439 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung1"><pose>-53.72698842136955 -43.27396556928346 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung2"><pose>-53.76111486869836 -42.05221987312303 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung3"><pose>-53.79524131602716 -40.830474176962596 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung4"><pose>-53.82936776335597 -39.608728480802164 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung5"><pose>-53.86349421068478 -38.38698278464173 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung6"><pose>-53.89762065801358 -37.1652370884813 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung7"><pose>-53.93174710534239 -35.943491392320865 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung8"><pose>-53.96587355267119 -34.72174569616043 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung9"><pose>-54.0 -33.5 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung10"><pose>-54.03412644732881 -32.27825430383957 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung11"><pose>-54.06825289465761 -31.056508607679135 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung12"><pose>-54.10237934198642 -29.834762911518702 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung13"><pose>-54.13650578931522 -28.61301721535827 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung14"><pose>-54.17063223664403 -27.391271519197836 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung15"><pose>-54.20475868397284 -26.169525823037404 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung16"><pose>-54.23888513130164 -24.947780126876967 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung17"><pose>-54.27301157863045 -23.726034430716535 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung18"><pose>-54.307138025959254 -22.504288734556102 1.2249999999999999 0 0 1.59872</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="fender0"><pose>-53.69 -44.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc0"><pose>-53.69 -44.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision><visual name="fender1"><pose>-54.31 -22.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc1"><pose>-54.31 -22.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision></link>
+    </model>
+    <!-- 부유 차단벽(사다리) 22.0 m + 양 끝 돔 펜더  — 영상 그대로 -->
+    <model name="barrier4"><static>true</static><pose>0 0 0 0 0 0</pose>
+      <link name="link"><visual name="hull"><pose>-64.0 -20.5 0.5499999999999999 0 0 1.54985</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="hull_c"><pose>-64.0 -20.5 0.5499999999999999 0 0 1.54985</pose><geometry><box><size>22.0 0.9 1.3</size></box></geometry></collision><visual name="rail0"><pose>-63.63008114711431 -20.50774869535684 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rail1"><pose>-64.36991885288569 -20.49225130464316 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>22.0 0.12 0.08</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung0"><pose>-64.23036661871693 -31.4975875182233 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung1"><pose>-64.20477032774838 -30.275633349531823 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung2"><pose>-64.17917403677983 -29.053679180840344 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung3"><pose>-64.15357774581129 -27.831725012148866 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung4"><pose>-64.12798145484274 -26.60977084345739 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung5"><pose>-64.10238516387419 -25.38781667476591 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung6"><pose>-64.07678887290564 -24.165862506074433 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung7"><pose>-64.0511925819371 -22.943908337382958 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung8"><pose>-64.02559629096855 -21.721954168691475 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung9"><pose>-64.0 -20.5 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung10"><pose>-63.97440370903145 -19.278045831308525 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung11"><pose>-63.948807418062906 -18.056091662617042 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung12"><pose>-63.923211127094355 -16.834137493925567 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung13"><pose>-63.89761483612581 -15.612183325234088 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung14"><pose>-63.87201854515726 -14.390229156542611 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung15"><pose>-63.84642225418872 -13.168274987851134 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung16"><pose>-63.820825963220166 -11.946320819159654 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung17"><pose>-63.79522967225162 -10.724366650468177 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="rung18"><pose>-63.76963338128307 -9.5024124817767 1.2249999999999999 0 0 1.54985</pose><geometry><box><size>0.14 1.0 0.07</size></box></geometry><material><ambient>0.95 0.85 0.05 1.0</ambient><diffuse>0.95 0.85 0.05 1.0</diffuse></material></visual><visual name="fender0"><pose>-64.23 -31.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc0"><pose>-64.23 -31.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision><visual name="fender1"><pose>-63.77 -9.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual><collision name="fc1"><pose>-63.77 -9.50 0.45 0 0 0</pose><geometry><sphere><radius>0.9</radius></sphere></geometry></collision></link>
+    </model>
+    <model name="dome1">
+      <static>true</static>
+      <pose>-34.0 -11.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome2">
+      <static>true</static>
+      <pose>-44.0 -43.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome3">
+      <static>true</static>
+      <pose>-54.0 -11.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome4">
+      <static>true</static>
+      <pose>-64.0 -43.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome5">
+      <static>true</static>
+      <pose>-31.8 -26.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome6">
+      <static>true</static>
+      <pose>-31.8 -40.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome7">
+      <static>true</static>
+      <pose>-49.0 -44.8 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome8">
+      <static>true</static>
+      <pose>-59.0 -10.2 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="dome9">
+      <static>true</static>
+      <pose>-67.5 -14.0 0.45 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.9</radius></sphere></geometry><material><ambient>0.93 0.93 0.93 1.0</ambient><diffuse>0.93 0.93 0.93 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.9</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="pillar1">
+      <static>true</static>
+      <pose>-39.0 -8.6 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.7</radius><length>2.6</length></cylinder></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><cylinder><radius>0.7</radius><length>2.6</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <model name="pillar2">
+      <static>true</static>
+      <pose>-59.0 -45.4 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.7</radius><length>2.6</length></cylinder></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><cylinder><radius>0.7</radius><length>2.6</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <model name="pillar3">
+      <static>true</static>
+      <pose>-67.0 -8.6 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><cylinder><radius>0.7</radius><length>2.6</length></cylinder></geometry><material><ambient>0.95 0.45 0.1 1.0</ambient><diffuse>0.95 0.45 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><cylinder><radius>0.7</radius><length>2.6</length></cylinder></geometry></collision>
+      </link>
+    </model>
+    <!-- ===== 진입 게이트 · 종료 게이트 ===== -->
+    <model name="obs_gate_in_red">
+      <static>true</static>
+      <pose>-30.0 -10.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="obs_gate_in_green">
+      <static>true</static>
+      <pose>-30.0 -20.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="goal_gate_red">
+      <static>true</static>
+      <pose>-70.0 -34.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.85 0.05 0.05 1.0</ambient><diffuse>0.85 0.05 0.05 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <model name="goal_gate_green">
+      <static>true</static>
+      <pose>-70.0 -44.0 0.75 0 0 0</pose>
+      <link name="link">
+        <visual name="visual"><geometry><sphere><radius>0.75</radius></sphere></geometry><material><ambient>0.05 0.6 0.1 1.0</ambient><diffuse>0.05 0.6 0.1 1.0</diffuse></material></visual>
+        <collision name="collision"><geometry><sphere><radius>0.75</radius></sphere></geometry></collision>
+      </link>
+    </model>
+    <!-- ======================================================== -->
+  </world>
+</sdf>
