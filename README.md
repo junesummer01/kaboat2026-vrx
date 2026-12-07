@@ -299,6 +299,7 @@ Left out: other run logs, the screen recordings of the full mission (Gazebo, Rvi
 - Code comments, console output and figure labels are in Korean.
 
 ---
+# 한국어
 
 ## KABOAT2026-VRX — 해양누리공원 VRX 월드에서 WAM-V 종합임무 자율운항
 
