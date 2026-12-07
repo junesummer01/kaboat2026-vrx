@@ -255,8 +255,6 @@ Left out: other run logs, the full-mission screen recording (906 MB, over GitHub
 
 ---
 
-# 한국어
-
 ## KABOAT2026-VRX — 해양누리공원 VRX 월드에서 WAM-V 종합임무 자율운항
 
 *자율운항 캡스톤디자인 2* (2026 가을) 텀프로젝트.
