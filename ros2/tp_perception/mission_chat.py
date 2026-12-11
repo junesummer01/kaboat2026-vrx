@@ -213,28 +213,40 @@ class ClaudeCode:
 
 
 class RuleBased:
-    """LLM 없는 시험용 — 낱말만 본다. 확인 절차 없이 바로 적용."""
+    """LLM 없는 비교 기준 — 낱말 사전으로만 읽는다. 확인 절차 없이 바로 적용.
+    도킹: 베이 번호 · 위치 낱말(서/왼쪽 · 가운데/중앙 · 동/오른쪽) · 표식 색·모양
+    로이터링: 색 낱말, 방향 낱말(시계/우현 · 반시계/좌현). 한 문장에 둘 다 있어도 됨"""
+
+    COLS = {'빨강': 1, '빨간': 1, '초록': 2, '파랑': 3, '파란': 3, '주황': 4, '노랑': 5, '노란': 5}
+    SHPS = {'삼각': 1, '원형': 2, '동그라미': 2, '네모': 3, '사각': 3}
+    POS = {'서쪽': 1, '왼쪽': 1, '가운데': 2, '중앙': 2, '동쪽': 3, '오른쪽': 3}
 
     def ask(self, text):
         t = text.split('USER:', 1)[-1]
         o = {'reply': '', 'apply_dock': False, 'apply_loiter': False}
-        m = re.search(r'베이\s*([123])|([123])\s*번', t)
-        cols = {'빨강': 1, '빨간': 1, '초록': 2, '파랑': 3, '파란': 3, '주황': 4, '노랑': 5, '노란': 5}
-        shps = {'삼각': 1, '원': 2, '동그라미': 2, '네모': 3, '사각': 3}
-        #  한 줄에 하나만: "도킹/베이" 가 있으면 도킹, 아니고 "부표" 가 있으면 로이터링
-        if '도킹' in t or '베이' in t:
-            o['apply_dock'] = True
-            o['dock_bay'] = int(m.group(1) or m.group(2)) if m else 0
-            o['dock_color'] = next((v for k, v in cols.items() if k in t), 0) if not m else 0
-            o['dock_shape'] = next((v for k, v in shps.items() if k in t), 0) if not m else 0
+        if '부표' in t and ('도킹' in t or '베이' in t):          # 둘 다 있으면 "부표" 앞뒤로 나눔
+            i = t.index('부표')
+            td, tl = t[:i], t[i:]
         elif '부표' in t:
+            td, tl = '', t
+        else:
+            td, tl = t, ''
+        if '도킹' in td or '베이' in td:
+            m = re.search(r'베이\s*([123])|([123])\s*번', td)
+            o['apply_dock'] = True
+            o['dock_bay'] = int(m.group(1) or m.group(2)) if m else next(
+                (v for k, v in self.POS.items() if k in td), 0)
+            if not o['dock_bay']:
+                o['dock_color'] = next((v for k, v in self.COLS.items() if k in td), 0)
+                o['dock_shape'] = next((v for k, v in self.SHPS.items() if k in td), 0)
+        if tl:
             sel = [c for c, ks in (('red', ('빨강', '빨간')), ('green', ('초록',)), ('yellow', ('노랑', '노란')))
-                   if any(k in t for k in ks)]
+                   if any(k in tl for k in ks)]
             o['apply_loiter'] = True
             o['loiter_buoys'] = sel or list(BUOYS)
-            if '반시계' in t:
+            if '반시계' in tl or '좌현' in tl:
                 o['loiter_cw'] = []
-            elif '시계' in t:
+            elif '시계' in tl or '우현' in tl:
                 o['loiter_cw'] = list(o['loiter_buoys'])
             else:
                 o['loiter_cw'] = [c for c in o['loiter_buoys'] if c != 'yellow']
@@ -243,30 +255,40 @@ class RuleBased:
 
 
 # ---------------------------------------------------------------------- 대화
-def apply(node, o, log):
-    msgs = []
+def to_command(o):
+    """LLM(또는 규칙) 출력 → (도킹 명령, 로이터링 명령, 알림). 값이 틀리면 그 명령은 None."""
+    dock = loiter = None
+    note = []
     if o.get('apply_dock'):
         bay = int(o.get('dock_bay') or 0)
         col = int(o.get('dock_color') or 0)
         shp = int(o.get('dock_shape') or 0)
         if 1 <= bay <= 3:
-            node.dock = (bay, 0, 0)
+            dock = (bay, 0, 0)
         elif 1 <= col <= 5:
-            node.dock = (0, col, shp if 0 <= shp <= 3 else 0)
+            dock = (0, col, shp if 0 <= shp <= 3 else 0)
         else:
-            msgs.append('[무시] 도킹 값이 올바르지 않음: %s' % o)
-        if node.dock:
-            msgs.append('[전송] 도킹: ' + describe_dock(node.dock))
+            note.append('[무시] 도킹 값이 올바르지 않음: %s' % o)
     if o.get('apply_loiter'):
         bs = [b for b in o.get('loiter_buoys', []) if b in BUOYS]
         sel = sum(BUOY_BIT[b] for b in set(bs))
         cw = sum(BUOY_BIT[b] for b in set(o.get('loiter_cw', [])) if b in BUOYS) & sel
-        node.loiter = (sel, cw)
-        msgs.append('[전송] 로이터링: ' + describe_loiter(node.loiter))
+        loiter = (sel, cw)
+    return dock, loiter, note
+
+
+def apply(node, o, log):
+    dock, loiter, msgs = to_command(o)
+    if dock:
+        node.dock = dock
+        msgs.append('[전송] 도킹: ' + describe_dock(dock))
+    if loiter:
+        node.loiter = loiter
+        msgs.append('[전송] 로이터링: ' + describe_loiter(loiter))
     for s in msgs:
         print(s, flush=True)
         log.write(s + '\n')
-    if msgs:
+    if dock or loiter:
         node.republish()
 
 

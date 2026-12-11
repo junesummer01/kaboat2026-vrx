@@ -157,6 +157,27 @@ Example from the run above ([full transcript](docs/chat/run_20261211_222231_chat
 
 Another run ([transcript](docs/chat/run_20261211_221255_chat.txt), [track](docs/results/run_20261211_221255_track.png)): middle bay, green and yellow both clockwise — docked in bay 2, yellow +378°, green +378°, red skipped.
 
+#### LLM vs. a keyword parser
+
+The same 30 sentences were given to the LLM and to a keyword parser without an LLM (`chat.sh --backend rule`), and the command each one finally sent was compared with the correct command ([`eval_chat.py`](ros2/tp_perception/eval_chat.py)). The status was fixed to the real one before docking: West blue square, middle green circle, East red triangle. The LLM got up to two turns (the sentence, then "응" = yes); the parser has no confirmation step. Full table: [`docs/llm_compare/summary.md`](docs/llm_compare/summary.md); every prompt and output: [`log.jsonl`](docs/llm_compare/log.jsonl); sentences and answers: [`cases.json`](docs/llm_compare/cases.json).
+
+| Method | Trials | Correct | **Wrong command sent** | Missed | Accuracy | Time to command |
+|---|---|---|---|---|---|---|
+| Keyword parser (no LLM) | 30 | 15 | **5** | 10 | 50 % | instant |
+| LLM (Claude Code, 2 repeats) | 60 | 60 | **0** | 0 | **100 %** | 7.0 s (2 turns) |
+
+| Sentence type | Example | Parser | LLM |
+|---|---|---|---|
+| Direct | "1번 베이로 도킹해" (dock at bay 1) | 6/6 | 12/12 |
+| Paraphrase, English | "제일 왼쪽 칸에 대줘" (leftmost slot), "Dock at the middle bay" | 2/7 | 14/14 |
+| Refers to what the camera sees | "삼각형 그려진 데 도킹해" (the one with the triangle) | 1/5 | 10/10 |
+| Exclusion, several conditions | "노랑 빼고 다 돌아" (all but yellow), per-buoy directions | 2/6 | 12/12 |
+| Must not send | "보라색 부표 돌아" (purple buoy), a placard that is not there | 4/6 | 12/12 |
+
+- *Wrong command sent* is the dangerous case: the boat goes to the wrong bay or buoy. The parser read "all but yellow" as "only yellow" and sent "circle all three" for a purple buoy. The LLM asked back instead, using the placards in the status.
+- *Missed* means no command; the boat waits `CMD_WAIT` and uses the defaults.
+- Limits: the sentences were written by us, the status was fixed to one situation, and the LLM needs about 3.5 s per turn and a network connection.
+
 ### Obstacle field: goal-only arc-bank avoidance
 
 After the entry gate, Simulink gives the arc-bank node one point: the exit-gate center (`OBS_GOAL`). The node uses only that point and the lidar cloud; it plans nothing ahead. It returns a speed and an absolute heading, and Simulink tracks them.
@@ -301,11 +322,13 @@ ros2/tp_perception/         Perception nodes (single Python files)
   arc_avoidance.py          Adapter: topic mapping, virtual fence points, /tp/vfh relay
   buoy_fusion_node.py       Search-buoy positions from camera + lidar
   mission_chat.py           LLM chat → /tp/cmd/dock, /tp/cmd/loiter
+  eval_chat.py              LLM vs keyword-parser comparison
   kaboat2026/               Competition arc-bank node, unmodified copy
 sim/                        Launch file, WAM-V xacros, Rviz config, world (course copy)
 tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m
 docs/results/               Example run logs and figures
 docs/chat/                  Chat transcripts of the example runs
+docs/llm_compare/           LLM vs keyword parser: sentences, prompt–output log, table
 docs/gcs/                   GCS screenshots
 docs/simulink/              Screenshots of every subsystem and the Stateflow chart
 docs/notes/README_ko.md     Korean notes with segment-by-segment details
@@ -443,6 +466,27 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 | 빨강만 반시계로 한 바퀴 돌고 나머지는 돌지 마 | 빨강만 반시계로 돌게요. 이대로 보낼까요? → 보냈어요. |
 
 다른 시행([대화](docs/chat/run_20261211_221255_chat.txt), [항적](docs/results/run_20261211_221255_track.png)): 가운데 베이, 초록·노랑 둘 다 시계 — 2번 베이 도킹, 노랑 +378°, 초록 +378°, 빨강은 건너뜀.
+
+##### LLM 과 낱말 규칙 해석기 비교
+
+같은 문장 30개를 LLM과 LLM 없는 낱말 규칙 해석기(`chat.sh --backend rule`)에 넣고, 마지막에 보낸 명령을 정답과 견줬다([`eval_chat.py`](ros2/tp_perception/eval_chat.py)). 상황은 실제 도킹 직전 값으로 고정했다: 서 파랑 네모 · 가운데 초록 원 · 동 빨강 삼각형. LLM은 두 턴까지(문장, 그다음 "응"), 규칙 해석기는 확인 절차 없이 한 번. 전체 표는 [`docs/llm_compare/summary.md`](docs/llm_compare/summary.md), 프롬프트–출력 전부는 [`log.jsonl`](docs/llm_compare/log.jsonl), 문장과 정답은 [`cases.json`](docs/llm_compare/cases.json).
+
+| 방식 | 시행 | 정답 | **잘못 보냄** | 놓침 | 정답률 | 명령까지 시간 |
+|---|---|---|---|---|---|---|
+| 낱말 규칙 (LLM 없음) | 30 | 15 | **5** | 10 | 50 % | 즉시 |
+| LLM (Claude Code, 2회 반복) | 60 | 60 | **0** | 0 | **100 %** | 7.0 s (2턴) |
+
+| 문장 종류 | 예 | 규칙 | LLM |
+|---|---|---|---|
+| 직접 지시 | "1번 베이로 도킹해" | 6/6 | 12/12 |
+| 바꿔 말하기·영어 | "제일 왼쪽 칸에 대줘", "Dock at the middle bay" | 2/7 | 14/14 |
+| 표식·상황 참조 | "삼각형 그려진 데 도킹해" | 1/5 | 10/10 |
+| 제외·여러 조건 | "노랑 빼고 다 돌아", 부표마다 다른 방향 | 2/6 | 12/12 |
+| 보내면 안 됨 | "보라색 부표 돌아", 없는 표식 | 4/6 | 12/12 |
+
+- *잘못 보냄*이 위험한 경우다 — 배가 엉뚱한 베이·부표로 간다. 규칙 해석기는 "노랑 빼고"를 "노랑만"으로 읽고, "보라색 부표"에 셋 다 도는 명령을 보냈다. LLM은 상황의 표식 정보를 근거로 되물었다.
+- *놓침*은 명령을 안 보낸 것으로, 배는 `CMD_WAIT` 동안 기다렸다가 기본값으로 간다.
+- 한계: 문장을 우리가 만들었고, 상황을 하나로 고정했으며, LLM은 턴마다 약 3.5 s와 네트워크가 필요하다.
 
 #### 장애물 구간: 최종점만 주는 아크뱅크 회피
 
@@ -588,11 +632,13 @@ ros2/tp_perception/         인지 노드 (단일 파이썬 파일)
   arc_avoidance.py          어댑터: 토픽 이음, 가상 경계 점, /tp/vfh 중계
   buoy_fusion_node.py       카메라 + 라이다로 탐색 부표 위치
   mission_chat.py           LLM 대화 → /tp/cmd/dock, /tp/cmd/loiter
+  eval_chat.py              LLM 과 낱말 규칙 해석기 비교
   kaboat2026/               대회 아크뱅크 노드, 원본 사본
 sim/                        런치 파일, WAM-V xacro, Rviz 설정, 월드 (강의 사본)
 tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m
 docs/results/               예시 시행 기록·그림
 docs/chat/                  예시 시행의 대화 기록
+docs/llm_compare/           LLM 과 낱말 규칙 비교: 문장, 프롬프트–출력 로그, 표
 docs/gcs/                   GCS 화면
 docs/simulink/              서브시스템 전부와 Stateflow 차트 캡처
 docs/notes/README_ko.md     구간별 상세 한국어 노트

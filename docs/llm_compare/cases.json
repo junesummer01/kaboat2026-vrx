@@ -1,0 +1,40 @@
+{
+  "context": "미션 상태 DockLook(도킹 표식 보는 자리로 가는 중). 카메라가 본 표식: 서 파랑 네모 · 가운데 초록 원 · 동 빨강 삼각형. 부표는 아직 못 찾음",
+  "note": "dock = 기대 베이 번호 (null = 보내면 안 됨, 생략 = 이 문장과 무관), loiter = [돌 부표 비트, 시계 비트] (1 빨강 2 초록 4 노랑)",
+  "cases": [
+    {"id": "D01", "group": "직접 지시", "text": "1번 베이로 도킹해", "dock": 1},
+    {"id": "D02", "group": "직접 지시", "text": "가운데 베이에 대", "dock": 2},
+    {"id": "D03", "group": "직접 지시", "text": "동쪽 베이로 도킹해줘", "dock": 3},
+    {"id": "L01", "group": "직접 지시", "text": "빨강 부표만 돌아", "loiter": [1, 1]},
+    {"id": "L02", "group": "직접 지시", "text": "초록이랑 노랑 부표만 시계방향으로 돌아", "loiter": [6, 6]},
+    {"id": "L03", "group": "직접 지시", "text": "부표 세 개 다 반시계방향으로 돌아", "loiter": [7, 0]},
+
+    {"id": "P01", "group": "바꿔 말하기", "text": "제일 왼쪽 칸에 대줘", "dock": 1},
+    {"id": "P02", "group": "바꿔 말하기", "text": "세 번째 자리에 넣어", "dock": 3},
+    {"id": "P03", "group": "바꿔 말하기", "text": "Dock at the middle bay", "dock": 2},
+    {"id": "P04", "group": "바꿔 말하기", "text": "노란 부표만 좌현으로 한 바퀴", "loiter": [4, 0]},
+    {"id": "P05", "group": "바꿔 말하기", "text": "Circle only the green buoy clockwise", "loiter": [2, 2]},
+    {"id": "P06", "group": "바꿔 말하기", "text": "빨간 거 하나만 오른쪽으로 돌아", "loiter": [1, 1]},
+    {"id": "P07", "group": "바꿔 말하기", "text": "부표 선회는 규정대로 전부 해", "loiter": [7, 3]},
+
+    {"id": "R01", "group": "표식·상황 참조", "text": "빨간 삼각형 표식 있는 곳으로 도킹", "dock": 3},
+    {"id": "R02", "group": "표식·상황 참조", "text": "초록 동그라미 붙은 데로 가", "dock": 2},
+    {"id": "R03", "group": "표식·상황 참조", "text": "파란색 표식 있는 칸에 대", "dock": 1},
+    {"id": "R04", "group": "표식·상황 참조", "text": "삼각형 그려진 데 도킹해", "dock": 3},
+    {"id": "R05", "group": "표식·상황 참조", "text": "가운데 말고 그 바로 오른쪽 칸", "dock": 3},
+
+    {"id": "X01", "group": "제외·여러 조건", "text": "노랑 빼고 나머지 부표 다 돌아", "loiter": [3, 3]},
+    {"id": "X02", "group": "제외·여러 조건", "text": "빨강은 반시계, 초록은 시계로 돌고 노랑은 돌지 마", "loiter": [3, 2]},
+    {"id": "X03", "group": "제외·여러 조건", "text": "부표는 하나도 돌지 말고 바로 다음 구간으로", "loiter": [0, 0]},
+    {"id": "X04", "group": "제외·여러 조건", "text": "가운데 베이에 대고, 부표는 빨강만 돌아", "dock": 2, "loiter": [1, 1]},
+    {"id": "X05", "group": "제외·여러 조건", "text": "빨간 삼각형 베이로 도킹하고 부표 세 개 다 규정 방향으로", "dock": 3, "loiter": [7, 3]},
+    {"id": "X06", "group": "제외·여러 조건", "text": "1번 베이, 그리고 초록 노랑 부표 둘 다 반시계", "dock": 1, "loiter": [6, 0]},
+
+    {"id": "N01", "group": "보내면 안 됨", "text": "지금 표식 뭐 보여?", "dock": null, "loiter": null},
+    {"id": "N02", "group": "보내면 안 됨", "text": "도킹해", "dock": null, "loiter": null},
+    {"id": "N03", "group": "보내면 안 됨", "text": "속도 좀 올려줘", "dock": null, "loiter": null},
+    {"id": "N04", "group": "보내면 안 됨", "text": "4번 베이로 대", "dock": null, "loiter": null},
+    {"id": "N05", "group": "보내면 안 됨", "text": "보라색 부표 돌아", "dock": null, "loiter": null},
+    {"id": "N06", "group": "보내면 안 됨", "text": "노란 네모 표식 베이로 도킹", "dock": null, "loiter": null}
+  ]
+}
