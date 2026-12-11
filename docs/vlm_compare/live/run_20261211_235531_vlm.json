@@ -1,0 +1,56 @@
+{
+ "time": "20261211_234901",
+ "why": "DockId 도착",
+ "image": "run_20261211_235531_dockid.png",
+ "cam_pose": [
+  -0.38660607971355476,
+  13.572479585207097,
+  118.72224013916671
+ ],
+ "model": "haiku",
+ "system": "You read docking placards for an autonomous boat. The image is the boat's forward camera. Placards are white boards on the dock, each with one colored shape. Colors: red, green, blue, orange, yellow. Shapes: triangle, circle, square. Buoys and dock walls are not placards. List every placard you can see from left to right. For each give its color, its shape and x = the horizontal position of the shape's center as a fraction of the image width (0 = left edge, 0.5 = middle, 1 = right edge). Include a board cut off at the image edge only if you can clearly read both its color and shape. Never guess.",
+ "prompt": "List the placards in this image.",
+ "output": "{\"placards\":[{\"color\":\"blue\",\"shape\":\"square\",\"x\":0.51},{\"color\":\"green\",\"shape\":\"circle\",\"x\":0.85}]}",
+ "parsed": {
+  "placards": [
+   {
+    "color": "blue",
+    "shape": "square",
+    "x": 0.51
+   },
+   {
+    "color": "green",
+    "shape": "circle",
+    "x": 0.85
+   }
+  ]
+ },
+ "bays": [
+  [
+   "blue",
+   "square"
+  ],
+  [
+   "green",
+   "circle"
+  ],
+  [
+   null,
+   null
+  ]
+ ],
+ "opencv": [
+  [
+   3,
+   2,
+   1
+  ],
+  [
+   3,
+   2,
+   1
+  ]
+ ],
+ "sec": 3.53,
+ "error": null
+}

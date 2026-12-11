@@ -17,8 +17,16 @@
     claude  (기본) — Claude Code 비대화 모드 `claude -p`. Claude 계정(Pro 구독) 로그인으로 돌아 추가 비용이 없다.
     rule           — LLM 없이 낱말로만 읽는 시험용 (Claude Code 로그인 없이 배선 확인할 때)
 
+  VLM 표식 읽기 (--vision)
+    배가 DockId (표식 보는 자리) 에 들면 그 순간의 카메라 사진 한 장을 VLM(haiku)에 넣어 표식을 읽는다.
+    VLM 은 보이는 표식의 색 · 모양 · 화면 위치만 읽고, 베이는 배 자세로 배정한다 (vlm_placard.py).
+    표식(색·모양)으로 도킹을 정해 두었으면 VLM 이 찾은 베이 번호를 /tp/cmd/dock 으로 보낸다.
+    단 OpenCV(/tp/placard) 가 확실히 다르게 본 경우에는 덮어쓰지 않고 알린다 — 그때는 OpenCV 판정대로 간다.
+    대화창에서 "표식" 을 치면 아무 때나 한 번 읽는다.
+
   쓰는 법 (WSL)
     bash chat.sh                       # 대화창
+    bash chat.sh --vision              # 대화창 + VLM 표식 읽기
     bash chat.sh --script cmds.txt     # 파일의 줄을 차례로 입력 (한 줄 = 한 번 말하기)
 """
 import argparse
@@ -30,11 +38,14 @@ import threading
 import time
 import uuid
 
+import math
+
 import rclpy
 from geometry_msgs.msg import Twist, Vector3
 from rclpy.node import Node
 
-from percep_common import OUT_QOS
+import vlm_placard as vp
+from percep_common import CAM_IMAGE, CAM_INFO, OUT_QOS, SENSOR_QOS
 
 STATES = ['Wait', 'Gates', 'WP1Go', 'WP1Hold', 'DockLook', 'DockId', 'DockAlign', 'DockIn', 'DockStay',
           'DockOut', 'SearchGo', 'SearchLook', 'SearchCircle', 'WP2Go', 'WP2Hold', 'Obstacle', 'Goal',
@@ -56,6 +67,10 @@ BAY_KO = {1: '서쪽(1번)', 2: '가운데(2번)', 3: '동쪽(3번)'}
 BUOYS = ('red', 'green', 'yellow')
 BUOY_KO = {'red': '빨강', 'green': '초록', 'yellow': '노랑'}
 BUOY_BIT = {'red': 1, 'green': 2, 'yellow': 4}
+VCOLOR_KO = {'red': '빨강', 'green': '초록', 'blue': '파랑', 'orange': '주황', 'yellow': '노랑'}
+VSHAPE_KO = {'triangle': '삼각형', 'circle': '원', 'square': '네모'}
+ID_VCOLOR = {v: k for k, v in vp.COLOR_ID.items()}
+ID_VSHAPE = {v: k for k, v in vp.SHAPE_ID.items()}
 
 SYSTEM = """너는 무인수상정(WAM-V) 자율운항 미션의 지휘 보조다. 사용자(운용자)와 한국어로 대화해
 두 가지를 정한다.
@@ -77,6 +92,9 @@ SYSTEM = """너는 무인수상정(WAM-V) 자율운항 미션의 지휘 보조�
 - 값: dock_bay 1~3 또는 0(표식으로), dock_color 0~5, dock_shape 0~3 (bay 를 쓰면 색·모양은 0).
   loiter_buoys 는 돌 부표 색 목록(red green yellow), loiter_cw 는 그중 시계방향으로 돌 부표 목록.
 """
+SYSTEM_VISION = SYSTEM + """- STATUS 에 "VLM 이 읽은 표식" 이 있으면 그것이 가장 믿을 만한 표식 정보다 (카메라 사진을 VLM 이 직접 읽은 것).
+  사용자가 표식을 물으면 그것으로 답한다. 표식으로 도킹을 정하면 배가 VLM 판정으로 베이를 고른다.
+"""
 
 SCHEMA = {
     'type': 'object',
@@ -97,7 +115,7 @@ SCHEMA = {
 
 # ---------------------------------------------------------------------- ROS
 class ChatNode(Node):
-    def __init__(self):
+    def __init__(self, vision=False, vlm_model='haiku', vlm_log=None):
         super().__init__('mission_chat')
         self.pub_dock = self.create_publisher(Vector3, '/tp/cmd/dock', OUT_QOS)
         self.pub_loi = self.create_publisher(Vector3, '/tp/cmd/loiter', OUT_QOS)
@@ -109,8 +127,110 @@ class ChatNode(Node):
         self.state = None
         self.placard = None
         self.dock = None      # (bay, color, shape)
+        self.dock_target = None   # (color, shape) — 표식으로 정한 목표. VLM 이 베이 번호로 바꿀 때 쓴다
         self.loiter = None    # (sel, cw)
         self.create_timer(0.5, self.republish)
+        #  VLM 표식 읽기
+        self.vision, self.vlm_model, self.vlm_log = vision, vlm_model, vlm_log
+        self.vlm = None       # 서 · 가운데 · 동 [(color, shape) 이름] — VLM 이 읽은 것
+        self.vlm_busy = False
+        self.vlm_tries = 0
+        self.vlm_lock = threading.Lock()
+        if vision:
+            import cv2
+            from cv_bridge import CvBridge
+            from nav_msgs.msg import Odometry
+            from sensor_msgs.msg import CameraInfo, Image
+            self.cv2, self.bridge = cv2, CvBridge()
+            self.img = self.cam = self.k = None
+            self.create_subscription(Image, CAM_IMAGE, self.on_img, SENSOR_QOS)
+            self.create_subscription(CameraInfo, CAM_INFO, self.on_info, SENSOR_QOS)
+            self.create_subscription(Odometry, '/wamv/sensors/position/ground_truth_odometry',
+                                     self.on_odom, SENSOR_QOS)
+            self.create_timer(1.0, self.vision_tick)
+
+    # -------------------------------------------------------------- VLM
+    def on_img(self, m):
+        self.img = m
+
+    def on_info(self, m):
+        self.k = (float(m.k[0]), float(m.k[2]), int(m.width))
+
+    def on_odom(self, m):
+        q = m.pose.pose.orientation
+        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+        #  camera_node 와 같이 카메라는 선체 앞 1.0 m
+        self.cam = (m.pose.pose.position.x + math.cos(yaw), m.pose.pose.position.y + math.sin(yaw),
+                    math.degrees(yaw))
+
+    def vision_tick(self):
+        """표식 보는 자리(DockId)에 들면 한 번 읽는다. 못 읽으면 3 번까지 다시"""
+        if self.state is None or self.vlm is not None or self.vlm_busy or self.vlm_tries >= 3:
+            return
+        if STATES[self.state[0]] == 'DockId':
+            self.read_placards_async('DockId 도착')
+
+    def read_placards_async(self, why):
+        with self.vlm_lock:
+            if self.vlm_busy:
+                return False
+            self.vlm_busy = True
+        threading.Thread(target=self.read_placards, args=(why,), daemon=True).start()
+        return True
+
+    def read_placards(self, why):
+        try:
+            img, cam, k = self.img, self.cam, self.k
+            if img is None or cam is None or k is None:
+                say('[VLM] 카메라 사진이나 배 자세가 아직 없음')
+                return
+            bgr = self.bridge.imgmsg_to_cv2(img, desired_encoding='bgr8')
+            png = self.cv2.imencode('.png', bgr)[1].tobytes()
+            say('[VLM] 표식 읽는 중 (%s) ...' % why)
+            r = vp.call(png, model=self.vlm_model)
+            ans = vp.assign(r['parsed'], cam, k[0], k[1], k[2])
+            self.vlm_tries += 1
+            if self.vlm_log:
+                stamp = time.strftime('%Y%m%d_%H%M%S')
+                f = '%s_%s.png' % (self.vlm_log.rsplit('.', 1)[0], stamp)
+                self.cv2.imwrite(f, bgr)
+                with open(self.vlm_log, 'a', encoding='utf-8') as lf:
+                    lf.write(json.dumps({'time': stamp, 'why': why, 'image': f, 'cam_pose': cam,
+                                         'model': self.vlm_model, 'system': vp.SYSTEM, 'prompt': vp.PROMPT,
+                                         'output': r.get('output'), 'parsed': r.get('parsed'),
+                                         'bays': ans, 'opencv': self.placard, 'sec': r.get('sec'),
+                                         'error': r.get('error')}, ensure_ascii=False) + '\n')
+            if r.get('error'):
+                say('[VLM] 실패: %s' % str(r['error'])[:120])
+                return
+            if all(c is None for c, _ in ans):
+                say('[VLM] 표식을 못 읽음 (%.1f s)' % r['sec'])
+                return
+            self.vlm = ans
+            say('[VLM] 읽은 표식 (서 · 가운데 · 동): %s  (%.1f s)' % (describe_vlm(ans), r['sec']))
+            self.resolve()
+        finally:
+            self.vlm_busy = False
+
+    def resolve(self):
+        """표식으로 정한 도킹 목표를 VLM 판정으로 베이 번호로 바꾼다. OpenCV 가 확실히 다르게 봤으면 그대로 둔다"""
+        if not self.vision or self.dock_target is None or self.vlm is None:
+            return
+        tc, ts = ID_VCOLOR.get(self.dock_target[0]), ID_VSHAPE.get(self.dock_target[1])
+        j = vp.pick_bay(self.vlm, tc, ts)
+        if j is None:
+            say('[VLM] 목표 표식(%s)이 안 보임 — OpenCV 로 찾게 둠' % describe_dock((0,) + self.dock_target))
+            return
+        if self.placard:
+            cv = [(ID_VCOLOR.get(c), ID_VSHAPE.get(s)) for c, s in zip(*self.placard)]
+            clash = (cv[j][0] is not None and (cv[j][0] != tc or cv[j][1] not in (None, ts))) or \
+                any(i != j and cv[i] == (tc, ts) for i in range(3))
+            if clash:
+                say('[VLM] OpenCV 판정(%s)과 다름 — 덮어쓰지 않고 OpenCV 판정대로 감' % describe_vlm(cv))
+                return
+        self.dock = (j + 1, 0, 0)
+        self.republish()
+        say('[전송] 도킹: %s — VLM 이 찾은 %s 베이' % (describe_dock((0,) + self.dock_target), BAY_KO[j + 1]))
 
     def on_state(self, m):
         self.state = (int(m.linear.x), int(m.linear.y), int(m.linear.z), m.angular.x, int(m.angular.y))
@@ -157,6 +277,11 @@ class ChatNode(Node):
                 '%s %s' % (COLOR_KO.get(c, c), SHAPE_KO.get(s, s)) for c, s in zip(col, shp)))
         else:
             L.append('베이 표식: 아직 못 봄')
+        if getattr(self, 'vision', False):          # eval_chat 의 가짜 상태에는 없는 속성
+            L.append('VLM 이 읽은 표식 (서·가운데·동): ' + (describe_vlm(self.vlm) if self.vlm else
+                                                       '아직 안 읽음 (표식 보는 자리에 가면 읽음)'))
+        if getattr(self, 'dock_target', None) and self.dock and self.dock[0]:
+            L.append('  도킹 목표 표식: %s → %s 베이' % (describe_dock((0,) + self.dock_target), BAY_KO[self.dock[0]]))
         L.append('찾은 부표 [북, 동] m: ' + ', '.join(
             '%s %s' % (BUOY_KO[c], '(%.1f, %.1f)' % self.buoy[c] if self.buoy[c] != (0.0, 0.0) else '아직 못 찾음')
             for c in BUOYS))
@@ -172,6 +297,23 @@ def describe_dock(d):
     return '%s %s 표식이 붙은 베이' % (COLOR_KO[col], SHAPE_KO[shp])
 
 
+def describe_vlm(ans):
+    return ', '.join('%s %s' % (VCOLOR_KO.get(c, '?'), VSHAPE_KO.get(s, '?')) if c else '모름' for c, s in ans)
+
+
+_say_lock = threading.Lock()
+_say_log = [None]
+
+
+def say(s):
+    """대화창과 로그에 한 줄 (VLM 스레드에서도 부름)"""
+    with _say_lock:
+        print(s, flush=True)
+        if _say_log[0]:
+            _say_log[0].write(s + '\n')
+            _say_log[0].flush()
+
+
 def describe_loiter(lo):
     sel, cw = lo
     if sel == 0:
@@ -184,10 +326,10 @@ def describe_loiter(lo):
 class ClaudeCode:
     """Claude Code 비대화 모드. 대화는 --session-id / --resume 으로 이어진다."""
 
-    def __init__(self, model=None, effort='low'):
+    def __init__(self, model=None, effort='low', system=SYSTEM):
         self.sid = str(uuid.uuid4())
         self.first = True
-        self.model, self.effort = model, effort
+        self.model, self.effort, self.system = model, effort, system
 
     def ask(self, text):
         cmd = ['claude', '-p', '--output-format', 'json', '--json-schema', json.dumps(SCHEMA),
@@ -195,7 +337,7 @@ class ClaudeCode:
         if self.model:
             cmd += ['--model', self.model]
         if self.first:
-            cmd += ['--session-id', self.sid, '--system-prompt', SYSTEM]
+            cmd += ['--session-id', self.sid, '--system-prompt', self.system]
         else:
             cmd += ['--resume', self.sid]
         r = subprocess.run(cmd, input=text, capture_output=True, text=True, timeout=180, cwd='/tmp')
@@ -281,15 +423,17 @@ def apply(node, o, log):
     dock, loiter, msgs = to_command(o)
     if dock:
         node.dock = dock
+        node.dock_target = None if dock[0] else (dock[1], dock[2])
         msgs.append('[전송] 도킹: ' + describe_dock(dock))
     if loiter:
         node.loiter = loiter
         msgs.append('[전송] 로이터링: ' + describe_loiter(loiter))
     for s in msgs:
-        print(s, flush=True)
-        log.write(s + '\n')
+        say(s)
     if dock or loiter:
         node.republish()
+    if dock and node.dock_target:
+        node.resolve()          # VLM 이 이미 읽었으면 바로 베이 번호로
 
 
 def spin_quiet(node):
@@ -308,14 +452,19 @@ def main():
     ap.add_argument('--wait-sid', default=None,
                     help='스크립트 모드: "줄번호:상태이름,..." — 그 줄은 미션이 그 상태가 될 때까지 기다렸다 보낸다')
     ap.add_argument('--log', default='mission_chat.log')
+    ap.add_argument('--vision', action='store_true', help='표식 보는 자리에서 VLM 으로 표식을 읽는다')
+    ap.add_argument('--vlm-model', default='haiku', help='표식 읽기 모델 (기본 haiku — 사용량이 가장 적음)')
     a = ap.parse_args()
 
     rclpy.init()
-    node = ChatNode()
+    vlm_log = a.log.rsplit('.', 1)[0] + '_vlm.jsonl' if a.vision else None
+    node = ChatNode(a.vision, a.vlm_model, vlm_log)
     threading.Thread(target=spin_quiet, args=(node,), daemon=True).start()
-    llm = ClaudeCode(a.model, a.effort) if a.backend == 'claude' else RuleBased()
+    llm = ClaudeCode(a.model, a.effort, SYSTEM_VISION if a.vision else SYSTEM) if a.backend == 'claude' \
+        else RuleBased()
     log = open(a.log, 'a', encoding='utf-8')
-    log.write('\n=== %s  backend=%s ===\n' % (time.strftime('%Y-%m-%d %H:%M:%S'), a.backend))
+    _say_log[0] = log
+    log.write('\n=== %s  backend=%s  vision=%s ===\n' % (time.strftime('%Y-%m-%d %H:%M:%S'), a.backend, a.vision))
 
     waits = {}
     if a.wait_sid:
@@ -350,6 +499,13 @@ def main():
             s = node.status()
             print(s)
             log.write(s + '\n')
+            continue
+        if text in ('표식', 'placard'):
+            if not a.vision:
+                say('[VLM] --vision 으로 켜야 함')
+            elif node.read_placards_async('직접 요청'):
+                while node.vlm_busy:
+                    time.sleep(0.2)
             continue
         prompt = 'STATUS (지금 상황, 자동으로 붙음):\n%s\n\nUSER: %s' % (node.status(), text)
         t0 = time.time()

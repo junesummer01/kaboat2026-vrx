@@ -6,6 +6,7 @@ A three-thruster WAM-V runs the seven-segment KABOAT composite mission from the 
 Decision, guidance, control and thrust allocation live in **one Simulink model with a single Stateflow chart** on Windows MATLAB; ROS 2 Python nodes in WSL only do perception and relay commands.
 In the obstacle field the boat is given **only the exit-gate point** — no pre-planned path.
 The search buoys are found with **camera–lidar fusion** (only the search area is known), and the operator can pick the **dock bay and the buoys to circle by chatting with an LLM** while the mission runs.
+In the same chat, a **VLM reads the dock placards** from one camera frame at the look point.
 
 ![Full-mission track](docs/results/run_20261211_222231_track.png)
 
@@ -17,6 +18,7 @@ The search buoys are found with **camera–lidar fusion** (only the search area 
 - One Stateflow chart (27 states) sequences the whole mission
 - Buoy search without known buoy positions: camera color blobs matched with lidar clusters give each buoy's position
 - Mission commands by chat: an LLM turns the operator's words into the dock bay and the buoys to circle (with direction); the boat waits up to 60 s for a command and otherwise uses the defaults in `setup.m`
+- Placard reading with a VLM (`chat.sh --vision`): the VLM reads what placards are where in the frame, and the bay is assigned from the boat pose. 100 % placard accuracy and no wrong bay in a 32-photo test against OpenCV
 - Goal-only obstacle avoidance using our KABOAT2026 arc-bank planner (unmodified copy) with virtual geofence points
 - Three-thruster allocation (2 stern + 1 bow) for sideways docking
 - GCS with a satellite map and four live control plots with running RMS
@@ -36,6 +38,7 @@ bash run_all.sh            # wait for "준비 완료" (ready). Options: norviz |
 **2. Second WSL terminal (optional)** — chat window for mission commands:
 ```bash
 bash chat.sh               # e.g. "dock in the middle bay", "circle only green and yellow, both clockwise"
+bash chat.sh --vision      # same, plus VLM placard reading at the dock look point
 ```
 
 **3. Windows MATLAB** — run the mission:
@@ -178,6 +181,43 @@ The same 30 sentences were given to the LLM and to a keyword parser without an L
 - *Missed* means no command; the boat waits `CMD_WAIT` and uses the defaults.
 - Limits: the sentences were written by us, the status was fixed to one situation, and the LLM needs about 3.5 s per turn and a network connection.
 
+### Placard reading with a VLM
+
+With `bash chat.sh --vision`, the chat node sends one camera frame to a VLM when the chart enters `DockId` (the boat is at the look point, about 16 m from the placards). The VLM only reads **what** is in the frame and **where**: each placard's color, shape and horizontal position. The node turns the position into a bearing and assigns it to the West, middle or East bay from the boat pose, with the same rule `camera_node.py` uses ([`vlm_placard.py`](ros2/tp_perception/vlm_placard.py)).
+
+- If the dock target was given as a placard ("dock at the blue square"), the node sends the bay number the VLM found on `/tp/cmd/dock`. If OpenCV (`/tp/placard`) clearly saw something else, it does not override and says so in the chat; the chart then uses OpenCV as before.
+- The reading goes into the chat status, so the operator can ask about the placards. Typing `표식` (placard) reads a frame at any time.
+- The VLM is Claude Haiku through the same `claude -p` login (no API key): one call per dock, about 2.5–3.5 s. Every image, prompt and output is saved next to the chat log (`logs/wsl/mission_chat_vlm.jsonl`).
+- Simulink is unchanged: it already accepts a bay number on `/tp/cmd/dock`.
+
+#### VLM vs. OpenCV
+
+Photos were taken in four placard layouts × eight boat positions = 32 positions. [`tools/placard_world.py`](tools/placard_world.py) makes world copies with other placards (five colors, three shapes), and [`tools/collect_placards.sh`](tools/collect_placards.sh) moves the boat and saves 15 frames per position. [`eval_vision.py`](ros2/tp_perception/eval_vision.py) gives the same photos to OpenCV (`camera_node.py`'s placard function, unchanged, with the boat pose) and to the VLM. Full table: [`docs/vlm_compare/summary.md`](docs/vlm_compare/summary.md); every prompt and output: [`log_list.jsonl`](docs/vlm_compare/log_list.jsonl), [`log_bays.jsonl`](docs/vlm_compare/log_bays.jsonl); photos: [`frames/`](docs/vlm_compare/frames).
+
+| Method | Placards in view correct | Wrong placard | **Bay pick correct** | **Wrong bay** | Time |
+|---|---|---|---|---|---|
+| OpenCV, one frame | 47/72 (65 %) | 0 | 49/96 (51 %) | 0 | instant |
+| OpenCV, 15-frame vote (used in the run) | 49/72 (68 %) | 0 | 50/96 (52 %) | 0 | instant |
+| VLM decides the bays itself | 53/72 (74 %) | 1 | 56/96 (58 %) | **13** | 5.0 s |
+| **VLM reads, pose assigns the bay** (used in the run) | **72/72 (100 %)** | **0** | **72/96 (75 %)** | **0** | 2.4 s |
+
+| Boat position | OpenCV vote | VLM reads + pose |
+|---|---|---|
+| Look point (16 m) | 10/12 | 12/12 |
+| Near (11 m) | 4/4 | 4/4 |
+| Far (25 m) | 0/12 | 12/12 |
+| Offset West / East | 16/16 | 16/16 |
+| Heading turned 18° right / left | 15/16 | 16/16 |
+| Far, West, at an angle (23 m) | 4/12 | 12/12 |
+
+- *Bay pick* gives each of the three placards in a layout as the target and checks the bay chosen with the chart's `pick_bay` rule. The 24 picks no method can make are placards outside the frame, so 72/96 is the maximum.
+- OpenCV never gave a wrong answer but often gave none: blue placards on the blue dock wall, and anything farther than 22 m (it does not vote there by design).
+- When the VLM also decided the bays, it shifted them whenever only two placards were in view: it called the leftmost one West. That is the dangerous case. Letting the pose assign the bay removed it.
+
+**Full run with the VLM** ([transcript](docs/chat/run_20261211_235531_chat.txt), [track](docs/results/run_20261211_235531_track.png), [frame and VLM output](docs/vlm_compare/live/)): "dock at the bay with the blue square, circle all three buoys in the rule directions". At `DockId` the heading was 119° (29° left of the dock), so the East placard was out of view. The VLM read "blue square, green circle" in 3.5 s, the pose put them in the West and middle bays, and the node sent bay 1. The boat docked in bay 1, circled red and green clockwise and yellow counter-clockwise, and finished all seven segments in 465 s. OpenCV's vote agreed in this run.
+
+Limits: one simulated world with clean colors; 32 positions; the boat pose is needed; the VLM needs a network connection.
+
 ### Obstacle field: goal-only arc-bank avoidance
 
 After the entry gate, Simulink gives the arc-bank node one point: the exit-gate center (`OBS_GOAL`). The node uses only that point and the lidar cloud; it plans nothing ahead. It returns a speed and an absolute heading, and Simulink tracks them.
@@ -270,6 +310,12 @@ gcs_replay('docs/results/run_20261208_002109.mat', 420, 'gcs.png')   % GCS scree
 gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % replay a log as a real-time GCS video
 ```
 
+Placard comparison (WSL; the simulator must not be running):
+```bash
+bash tools/collect_placards.sh                    # 4 layouts × 8 positions → ~/capstone_ws/tp_auto/vlm_frames
+python3 ros2/tp_perception/eval_vision.py ~/capstone_ws/tp_auto/vlm_frames   # reuses docs/vlm_compare/log_*.jsonl if present
+```
+
 Each run writes to `logs/`:
 - `run_<time>.mat`: all signals
 - `run_<time>_transitions.csv`: Stateflow state changes
@@ -321,14 +367,19 @@ simulink/
 ros2/tp_perception/         Perception nodes (single Python files)
   arc_avoidance.py          Adapter: topic mapping, virtual fence points, /tp/vfh relay
   buoy_fusion_node.py       Search-buoy positions from camera + lidar
-  mission_chat.py           LLM chat → /tp/cmd/dock, /tp/cmd/loiter
+  mission_chat.py           LLM chat → /tp/cmd/dock, /tp/cmd/loiter (--vision: VLM placard reading)
+  vlm_placard.py            VLM prompt, claude -p image call, bay assignment from the pose
   eval_chat.py              LLM vs keyword-parser comparison
+  grab_frames.py            Moves the boat and saves placard photos
+  eval_vision.py            VLM vs OpenCV placard comparison
   kaboat2026/               Competition arc-bank node, unmodified copy
 sim/                        Launch file, WAM-V xacros, Rviz config, world (course copy)
-tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m
+tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m,
+                            placard_world.py, collect_placards.sh (placard photos for the VLM test)
 docs/results/               Example run logs and figures
 docs/chat/                  Chat transcripts of the example runs
 docs/llm_compare/           LLM vs keyword parser: sentences, prompt–output log, table
+docs/vlm_compare/           VLM vs OpenCV: photos, prompt–output logs, table, frame from the full run
 docs/gcs/                   GCS screenshots
 docs/simulink/              Screenshots of every subsystem and the Stateflow chart
 docs/notes/README_ko.md     Korean notes with segment-by-segment details
@@ -353,6 +404,7 @@ docs/notes/README_ko.md     Korean notes with segment-by-segment details
 판단·유도·제어·추력배분은 Windows MATLAB의 **Simulink 모델 하나와 Stateflow 차트 하나**에 있고, WSL의 ROS 2 파이썬 노드는 인지와 지령 중계만 한다.
 장애물 구간에서는 **종료 게이트 점 하나만** 준다. 미리 짠 경로는 없다.
 탐색 부표는 **카메라·라이다 퓨전**으로 찾고(탐색 구역만 앎), 운용자는 주행 중 **LLM과 대화해 도킹 베이와 돌 부표를 정할** 수 있다.
+같은 대화창에서 **VLM이 표식 보는 자리의 카메라 사진 한 장으로 도킹 표식을 읽는다**.
 
 ![전 구간 항적](docs/results/run_20261211_222231_track.png)
 
@@ -371,6 +423,7 @@ bash run_all.sh            # "준비 완료"가 찍힐 때까지 기다림. 옵�
 **2. 두 번째 WSL 터미널 (선택)** — 대화로 임무 명령:
 ```bash
 bash chat.sh               # 예: "가운데 베이로 도킹해", "초록이랑 노랑만 둘 다 시계방향으로 돌아"
+bash chat.sh --vision      # 위와 같고, 표식 보는 자리에서 VLM이 표식을 읽음
 ```
 
 **3. Windows MATLAB** — 임무 실행:
@@ -388,6 +441,7 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 - Stateflow 차트 하나(27 상태)가 임무 전체를 차례로 돌림
 - 부표 위치를 모르고 찾는 탐색: 카메라 색 덩어리와 라이다 덩어리를 짝지어 부표마다 위치를 냄
 - 대화로 임무 명령: LLM이 운용자의 말을 도킹 베이와 돌 부표(방향 포함)로 바꿈. 배는 명령을 최대 60 s 기다리고, 없으면 `setup.m` 기본값대로 감
+- VLM 표식 읽기(`chat.sh --vision`): VLM은 사진에서 어떤 표식이 어디 있는지만 읽고, 베이는 배 자세로 배정. 사진 32자리 시험에서 OpenCV 대비 표식 정확도 100 %, 잘못 고른 베이 0
 - KABOAT2026 대회 아크뱅크 계획기(원본 사본)와 가상 경계 점으로 최종점만 주는 장애물 회피
 - 옆걸음 도킹을 위한 3 추진기 배분 (선미 2 + 선수 1)
 - 위성지도와 RMS가 붙은 실시간 제어 플롯 넷의 GCS
@@ -488,6 +542,43 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 - *놓침*은 명령을 안 보낸 것으로, 배는 `CMD_WAIT` 동안 기다렸다가 기본값으로 간다.
 - 한계: 문장을 우리가 만들었고, 상황을 하나로 고정했으며, LLM은 턴마다 약 3.5 s와 네트워크가 필요하다.
 
+#### VLM 표식 읽기
+
+`bash chat.sh --vision`이면 차트가 `DockId`(표식 보는 자리, 표식까지 약 16 m)에 들어설 때 대화 노드가 카메라 사진 한 장을 VLM에 넣는다. VLM은 사진에 **무엇이 어디** 있는지만 읽는다: 표식마다 색, 모양, 화면 가로 위치. 노드가 그 위치를 방위로 바꿔 배 자세로 서·가운데·동 베이에 배정한다. 규칙은 `camera_node.py`와 같다([`vlm_placard.py`](ros2/tp_perception/vlm_placard.py)).
+
+- 도킹 목표를 표식으로 정했으면("파란 네모 베이로"), VLM이 찾은 베이 번호를 `/tp/cmd/dock`으로 보낸다. OpenCV(`/tp/placard`)가 확실히 다르게 봤으면 덮어쓰지 않고 대화창에 알린다. 그때 차트는 전처럼 OpenCV 판정을 쓴다.
+- 읽은 결과는 대화의 상황 설명에 들어가서 운용자가 표식을 물어볼 수 있다. `표식`을 치면 아무 때나 한 번 읽는다.
+- VLM은 같은 `claude -p` 로그인의 Claude Haiku다(API 키 없음). 도킹 한 번에 한 번 부르고 약 2.5–3.5 s 걸린다. 사진·프롬프트·출력은 대화 로그 옆(`logs/wsl/mission_chat_vlm.jsonl`)에 모두 남는다.
+- Simulink는 바꾸지 않았다. `/tp/cmd/dock`의 베이 번호를 이미 받는다.
+
+##### VLM 과 OpenCV 비교
+
+표식 배치 4가지 × 배 자리 8곳 = 32자리에서 사진을 찍었다. [`tools/placard_world.py`](tools/placard_world.py)가 표식을 바꾼 월드 복사본을 만들고(색 5 · 모양 3), [`tools/collect_placards.sh`](tools/collect_placards.sh)가 배를 옮기며 자리마다 15장씩 저장한다. [`eval_vision.py`](ros2/tp_perception/eval_vision.py)가 같은 사진을 OpenCV(`camera_node.py`의 표식 함수를 그대로, 배 자세 포함)와 VLM에 넣는다. 전체 표는 [`docs/vlm_compare/summary.md`](docs/vlm_compare/summary.md), 프롬프트–출력 전부는 [`log_list.jsonl`](docs/vlm_compare/log_list.jsonl)·[`log_bays.jsonl`](docs/vlm_compare/log_bays.jsonl), 사진은 [`frames/`](docs/vlm_compare/frames).
+
+| 방식 | 화면 안 표식 정답 | 틀린 표식 | **베이 선택 정답** | **잘못 고른 베이** | 시간 |
+|---|---|---|---|---|---|
+| OpenCV 한 장 | 47/72 (65 %) | 0 | 49/96 (51 %) | 0 | 즉시 |
+| OpenCV 15장 투표 (주행 방식) | 49/72 (68 %) | 0 | 50/96 (52 %) | 0 | 즉시 |
+| VLM이 베이까지 판정 | 53/72 (74 %) | 1 | 56/96 (58 %) | **13** | 5.0 s |
+| **VLM이 읽고 자세로 배정** (주행 방식) | **72/72 (100 %)** | **0** | **72/96 (75 %)** | **0** | 2.4 s |
+
+| 배 자리 | OpenCV 투표 | VLM 읽기 + 자세 |
+|---|---|---|
+| 표식 보는 자리 (16 m) | 10/12 | 12/12 |
+| 가까움 (11 m) | 4/4 | 4/4 |
+| 멂 (25 m) | 0/12 | 12/12 |
+| 서·동쪽으로 비켜 섬 | 16/16 | 16/16 |
+| 선수 오른쪽·왼쪽 18° | 15/16 | 16/16 |
+| 멂 · 서쪽 · 비스듬히 (23 m) | 4/12 | 12/12 |
+
+- *베이 선택*은 배치의 표식 셋을 하나씩 목표로 주고 차트의 `pick_bay` 규칙으로 고른 베이를 본 것이다. 어느 방식도 고를 수 없는 24번은 화면 밖 표식이라 72/96이 최대다.
+- OpenCV는 틀린 답은 없지만 답을 못 낸 경우가 많다. 파란 도크 벽 위의 파란 표식, 그리고 22 m보다 먼 표식(설계상 투표하지 않음)이다.
+- VLM이 베이까지 정하게 하면, 표식이 두 개만 보일 때 가장 왼쪽을 서쪽으로 불러 베이가 한 칸씩 밀렸다. 이것이 위험한 경우다. 베이를 자세로 배정하게 하자 없어졌다.
+
+**VLM을 켠 전 구간 주행** ([대화](docs/chat/run_20261211_235531_chat.txt), [항적](docs/results/run_20261211_235531_track.png), [사진과 VLM 출력](docs/vlm_compare/live/)): "파란 네모 표식 베이로 도킹하고, 부표는 셋 다 규정 방향대로". `DockId`에서 선수각이 119°(도크에서 왼쪽으로 29°)라 동쪽 표식은 화면 밖이었다. VLM이 3.5 s 만에 "파랑 네모, 초록 원"을 읽었고, 자세로 서쪽·가운데 베이에 배정해 1번 베이를 보냈다. 배는 1번 베이에 도킹하고, 빨강·초록 시계 · 노랑 반시계로 돌고, 일곱 구간을 465 s에 마쳤다. 이 주행에서는 OpenCV 투표도 같은 판정이었다.
+
+한계: 색이 깨끗한 시뮬레이션 월드 하나, 32자리, 배 자세가 필요, VLM은 네트워크가 필요.
+
 #### 장애물 구간: 최종점만 주는 아크뱅크 회피
 
 진입 게이트를 지나면 Simulink가 아크뱅크 노드에 점 하나만 준다: 종료 게이트 중심(`OBS_GOAL`). 노드는 이 점과 라이다 점군만 쓰고 경로를 미리 짜지 않는다. 노드가 속도와 절대 선수각을 내면 Simulink가 따라간다.
@@ -580,6 +671,12 @@ gcs_replay('docs/results/run_20261208_002109.mat', 420, 'gcs.png')   % t = 420 s
 gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % 기록을 실시간 속도 GCS 영상으로
 ```
 
+표식 비교 실험 (WSL, 시뮬레이터가 꺼진 상태에서):
+```bash
+bash tools/collect_placards.sh                    # 배치 4 × 자리 8 → ~/capstone_ws/tp_auto/vlm_frames
+python3 ros2/tp_perception/eval_vision.py ~/capstone_ws/tp_auto/vlm_frames   # docs/vlm_compare/log_*.jsonl 이 있으면 다시 부르지 않음
+```
+
 시행마다 `logs/`에 남는 것:
 - `run_<시각>.mat`: 전 신호
 - `run_<시각>_transitions.csv`: Stateflow 상태 전이
@@ -631,14 +728,19 @@ simulink/
 ros2/tp_perception/         인지 노드 (단일 파이썬 파일)
   arc_avoidance.py          어댑터: 토픽 이음, 가상 경계 점, /tp/vfh 중계
   buoy_fusion_node.py       카메라 + 라이다로 탐색 부표 위치
-  mission_chat.py           LLM 대화 → /tp/cmd/dock, /tp/cmd/loiter
+  mission_chat.py           LLM 대화 → /tp/cmd/dock, /tp/cmd/loiter (--vision: VLM 표식 읽기)
+  vlm_placard.py            VLM 프롬프트, claude -p 이미지 호출, 배 자세로 베이 배정
   eval_chat.py              LLM 과 낱말 규칙 해석기 비교
+  grab_frames.py            배를 옮기며 표식 사진 저장
+  eval_vision.py            VLM 과 OpenCV 표식 판정 비교
   kaboat2026/               대회 아크뱅크 노드, 원본 사본
 sim/                        런치 파일, WAM-V xacro, Rviz 설정, 월드 (강의 사본)
-tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m
+tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m,
+                            placard_world.py, collect_placards.sh (VLM 시험용 표식 사진)
 docs/results/               예시 시행 기록·그림
 docs/chat/                  예시 시행의 대화 기록
 docs/llm_compare/           LLM 과 낱말 규칙 비교: 문장, 프롬프트–출력 로그, 표
+docs/vlm_compare/           VLM 과 OpenCV 비교: 사진, 프롬프트–출력 로그, 표, 전 구간 주행의 사진
 docs/gcs/                   GCS 화면
 docs/simulink/              서브시스템 전부와 Stateflow 차트 캡처
 docs/notes/README_ko.md     구간별 상세 한국어 노트

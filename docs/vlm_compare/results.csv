@@ -1,0 +1,129 @@
+﻿layout,pose,method,answer,truth,visible,sec,ok,wrong,miss,out_ok,out_wrong,wrong_color,wrong_shape,bay_ok,bay_wrong,bay_none
+A0,look,cv1,? / green circle / red triangle,blue square / green circle / red triangle,ooo,,2,0,1,0,0,0,0,2,0,1
+A0,look,cvv,? / green circle / red triangle,blue square / green circle / red triangle,ooo,,2,0,1,0,0,0,0,2,0,1
+A0,look,vlm_bays,blue square / green circle / red triangle,blue square / green circle / red triangle,ooo,2.91,3,0,0,0,0,0,0,3,0,0
+A0,look,vlm_list,blue square / green circle / red triangle,blue square / green circle / red triangle,ooo,2.5,3,0,0,0,0,0,0,3,0,0
+A0,near,cv1,? / green circle / ?,blue square / green circle / red triangle,-o-,,1,0,0,2,0,0,0,1,0,2
+A0,near,cvv,? / green circle / ?,blue square / green circle / red triangle,-o-,,1,0,0,2,0,0,0,1,0,2
+A0,near,vlm_bays,? / green circle / ?,blue square / green circle / red triangle,-o-,5.7,1,0,0,2,0,0,0,1,0,2
+A0,near,vlm_list,? / green circle / ?,blue square / green circle / red triangle,-o-,3.11,1,0,0,2,0,0,0,1,0,2
+A0,far,cv1,? / ? / ?,blue square / green circle / red triangle,ooo,,0,0,3,0,0,0,0,0,0,3
+A0,far,cvv,? / ? / ?,blue square / green circle / red triangle,ooo,,0,0,3,0,0,0,0,0,0,3
+A0,far,vlm_bays,blue square / green circle / red triangle,blue square / green circle / red triangle,ooo,2.99,3,0,0,0,0,0,0,3,0,0
+A0,far,vlm_list,blue square / green circle / red triangle,blue square / green circle / red triangle,ooo,2.38,3,0,0,0,0,0,0,3,0,0
+A0,west,cv1,blue square / green circle / ?,blue square / green circle / red triangle,oo-,,2,0,0,1,0,0,0,2,0,1
+A0,west,cvv,blue square / green circle / ?,blue square / green circle / red triangle,oo-,,2,0,0,1,0,0,0,2,0,1
+A0,west,vlm_bays,blue square / green circle / ?,blue square / green circle / red triangle,oo-,8.02,2,0,0,1,0,0,0,2,0,1
+A0,west,vlm_list,blue square / green circle / ?,blue square / green circle / red triangle,oo-,2.16,2,0,0,1,0,0,0,2,0,1
+A0,east,cv1,? / green circle / red triangle,blue square / green circle / red triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A0,east,cvv,? / green circle / red triangle,blue square / green circle / red triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A0,east,vlm_bays,green circle / ? / red triangle,blue square / green circle / red triangle,-oo,7.45,1,0,1,0,1,0,0,1,1,1
+A0,east,vlm_list,? / green circle / red triangle,blue square / green circle / red triangle,-oo,2.81,2,0,0,1,0,0,0,2,0,1
+A0,yaw_r,cv1,? / green circle / red triangle,blue square / green circle / red triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A0,yaw_r,cvv,? / green circle / red triangle,blue square / green circle / red triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A0,yaw_r,vlm_bays,green circle / ? / red triangle,blue square / green circle / red triangle,-oo,10.01,1,0,1,0,1,0,0,1,1,1
+A0,yaw_r,vlm_list,? / green circle / red triangle,blue square / green circle / red triangle,-oo,1.91,2,0,0,1,0,0,0,2,0,1
+A0,yaw_l,cv1,? / green circle / ?,blue square / green circle / red triangle,oo-,,1,0,1,1,0,0,0,1,0,2
+A0,yaw_l,cvv,? / green circle / ?,blue square / green circle / red triangle,oo-,,1,0,1,1,0,0,0,1,0,2
+A0,yaw_l,vlm_bays,? / ? / ?,blue square / green circle / red triangle,oo-,5.03,0,0,2,1,0,0,0,0,0,3
+A0,yaw_l,vlm_list,blue square / green circle / ?,blue square / green circle / red triangle,oo-,2.62,2,0,0,1,0,0,0,2,0,1
+A0,far_w,cv1,blue square / ? / ?,blue square / green circle / red triangle,ooo,,1,0,2,0,0,0,0,1,0,2
+A0,far_w,cvv,blue square / ? / ?,blue square / green circle / red triangle,ooo,,1,0,2,0,0,0,0,1,0,2
+A0,far_w,vlm_bays,blue square / green circle / red triangle,blue square / green circle / red triangle,ooo,3.1,3,0,0,0,0,0,0,3,0,0
+A0,far_w,vlm_list,blue square / green circle / red triangle,blue square / green circle / red triangle,ooo,2.31,3,0,0,0,0,0,0,3,0,0
+A1,look,cv1,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,,3,0,0,0,0,0,0,3,0,0
+A1,look,cvv,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,,3,0,0,0,0,0,0,3,0,0
+A1,look,vlm_bays,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,4.01,3,0,0,0,0,0,0,3,0,0
+A1,look,vlm_list,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,2.11,3,0,0,0,0,0,0,3,0,0
+A1,near,cv1,? / yellow triangle / ?,red circle / yellow triangle / green square,-o-,,1,0,0,2,0,0,0,1,0,2
+A1,near,cvv,? / yellow triangle / ?,red circle / yellow triangle / green square,-o-,,1,0,0,2,0,0,0,1,0,2
+A1,near,vlm_bays,red circle / yellow triangle / ?,red circle / yellow triangle / green square,-o-,5.28,1,0,0,2,0,0,0,2,0,1
+A1,near,vlm_list,? / yellow triangle / ?,red circle / yellow triangle / green square,-o-,3.27,1,0,0,2,0,0,0,1,0,2
+A1,far,cv1,? / ? / ?,red circle / yellow triangle / green square,ooo,,0,0,3,0,0,0,0,0,0,3
+A1,far,cvv,? / ? / ?,red circle / yellow triangle / green square,ooo,,0,0,3,0,0,0,0,0,0,3
+A1,far,vlm_bays,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,2.84,3,0,0,0,0,0,0,3,0,0
+A1,far,vlm_list,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,2.58,3,0,0,0,0,0,0,3,0,0
+A1,west,cv1,red circle / yellow triangle / ?,red circle / yellow triangle / green square,oo-,,2,0,0,1,0,0,0,2,0,1
+A1,west,cvv,red circle / yellow triangle / ?,red circle / yellow triangle / green square,oo-,,2,0,0,1,0,0,0,2,0,1
+A1,west,vlm_bays,red circle / ? / yellow triangle,red circle / yellow triangle / green square,oo-,7.72,1,0,1,0,1,0,0,1,1,1
+A1,west,vlm_list,red circle / yellow triangle / ?,red circle / yellow triangle / green square,oo-,2.43,2,0,0,1,0,0,0,2,0,1
+A1,east,cv1,? / yellow triangle / green square,red circle / yellow triangle / green square,-oo,,2,0,0,1,0,0,0,2,0,1
+A1,east,cvv,? / yellow triangle / green square,red circle / yellow triangle / green square,-oo,,2,0,0,1,0,0,0,2,0,1
+A1,east,vlm_bays,yellow triangle / ? / green square,red circle / yellow triangle / green square,-oo,5.84,1,0,1,0,1,0,0,1,1,1
+A1,east,vlm_list,? / yellow triangle / green square,red circle / yellow triangle / green square,-oo,1.9,2,0,0,1,0,0,0,2,0,1
+A1,yaw_r,cv1,? / yellow triangle / green square,red circle / yellow triangle / green square,-oo,,2,0,0,1,0,0,0,2,0,1
+A1,yaw_r,cvv,? / yellow triangle / green square,red circle / yellow triangle / green square,-oo,,2,0,0,1,0,0,0,2,0,1
+A1,yaw_r,vlm_bays,yellow triangle / green square / ?,red circle / yellow triangle / green square,-oo,5.84,0,1,1,0,1,1,0,0,2,1
+A1,yaw_r,vlm_list,? / yellow triangle / green square,red circle / yellow triangle / green square,-oo,1.86,2,0,0,1,0,0,0,2,0,1
+A1,yaw_l,cv1,red circle / yellow triangle / ?,red circle / yellow triangle / green square,oo-,,2,0,0,1,0,0,0,2,0,1
+A1,yaw_l,cvv,red circle / yellow triangle / ?,red circle / yellow triangle / green square,oo-,,2,0,0,1,0,0,0,2,0,1
+A1,yaw_l,vlm_bays,red circle / ? / yellow triangle,red circle / yellow triangle / green square,oo-,5.14,1,0,1,0,1,0,0,1,1,1
+A1,yaw_l,vlm_list,red circle / yellow triangle / ?,red circle / yellow triangle / green square,oo-,2.22,2,0,0,1,0,0,0,2,0,1
+A1,far_w,cv1,red circle / ? / ?,red circle / yellow triangle / green square,ooo,,1,0,2,0,0,0,0,1,0,2
+A1,far_w,cvv,red circle / ? / ?,red circle / yellow triangle / green square,ooo,,1,0,2,0,0,0,0,1,0,2
+A1,far_w,vlm_bays,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,2.81,3,0,0,0,0,0,0,3,0,0
+A1,far_w,vlm_list,red circle / yellow triangle / green square,red circle / yellow triangle / green square,ooo,2.06,3,0,0,0,0,0,0,3,0,0
+A2,look,cv1,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,,3,0,0,0,0,0,0,3,0,0
+A2,look,cvv,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,,3,0,0,0,0,0,0,3,0,0
+A2,look,vlm_bays,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,2.99,3,0,0,0,0,0,0,3,0,0
+A2,look,vlm_list,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,1.98,3,0,0,0,0,0,0,3,0,0
+A2,near,cv1,orange triangle / blue circle / ?,orange triangle / blue circle / red square,-o-,,1,0,0,2,0,0,0,2,0,1
+A2,near,cvv,orange triangle / blue circle / ?,orange triangle / blue circle / red square,-o-,,1,0,0,2,0,0,0,2,0,1
+A2,near,vlm_bays,orange triangle / blue circle / ?,orange triangle / blue circle / red square,-o-,4.14,1,0,0,2,0,0,0,2,0,1
+A2,near,vlm_list,? / blue circle / ?,orange triangle / blue circle / red square,-o-,3.58,1,0,0,2,0,0,0,1,0,2
+A2,far,cv1,? / ? / ?,orange triangle / blue circle / red square,ooo,,0,0,3,0,0,0,0,0,0,3
+A2,far,cvv,? / ? / ?,orange triangle / blue circle / red square,ooo,,0,0,3,0,0,0,0,0,0,3
+A2,far,vlm_bays,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,2.9,3,0,0,0,0,0,0,3,0,0
+A2,far,vlm_list,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,2.33,3,0,0,0,0,0,0,3,0,0
+A2,west,cv1,orange triangle / blue circle / ?,orange triangle / blue circle / red square,oo-,,2,0,0,1,0,0,0,2,0,1
+A2,west,cvv,orange triangle / blue circle / ?,orange triangle / blue circle / red square,oo-,,2,0,0,1,0,0,0,2,0,1
+A2,west,vlm_bays,orange triangle / ? / blue circle,orange triangle / blue circle / red square,oo-,4.99,1,0,1,0,1,0,0,1,1,1
+A2,west,vlm_list,orange triangle / blue circle / ?,orange triangle / blue circle / red square,oo-,2.12,2,0,0,1,0,0,0,2,0,1
+A2,east,cv1,? / blue circle / red square,orange triangle / blue circle / red square,-oo,,2,0,0,1,0,0,0,2,0,1
+A2,east,cvv,? / blue circle / red square,orange triangle / blue circle / red square,-oo,,2,0,0,1,0,0,0,2,0,1
+A2,east,vlm_bays,blue circle / ? / red square,orange triangle / blue circle / red square,-oo,3.86,1,0,1,0,1,0,0,1,1,1
+A2,east,vlm_list,? / blue circle / red square,orange triangle / blue circle / red square,-oo,2.53,2,0,0,1,0,0,0,2,0,1
+A2,yaw_r,cv1,? / blue circle / red ?,orange triangle / blue circle / red square,-oo,,1,0,1,1,0,0,0,2,0,1
+A2,yaw_r,cvv,? / blue circle / red square,orange triangle / blue circle / red square,-oo,,2,0,0,1,0,0,0,2,0,1
+A2,yaw_r,vlm_bays,? / ? / ?,orange triangle / blue circle / red square,-oo,7.74,0,0,2,1,0,0,0,0,0,3
+A2,yaw_r,vlm_list,? / blue circle / red square,orange triangle / blue circle / red square,-oo,2.17,2,0,0,1,0,0,0,2,0,1
+A2,yaw_l,cv1,? / blue circle / ?,orange triangle / blue circle / red square,oo-,,1,0,1,1,0,0,0,1,0,2
+A2,yaw_l,cvv,orange triangle / blue circle / ?,orange triangle / blue circle / red square,oo-,,2,0,0,1,0,0,0,2,0,1
+A2,yaw_l,vlm_bays,orange triangle / ? / blue circle,orange triangle / blue circle / red square,oo-,5.8,1,0,1,0,1,0,0,1,1,1
+A2,yaw_l,vlm_list,orange triangle / blue circle / ?,orange triangle / blue circle / red square,oo-,2.08,2,0,0,1,0,0,0,2,0,1
+A2,far_w,cv1,orange triangle / ? / ?,orange triangle / blue circle / red square,ooo,,1,0,2,0,0,0,0,1,0,2
+A2,far_w,cvv,orange triangle / ? / ?,orange triangle / blue circle / red square,ooo,,1,0,2,0,0,0,0,1,0,2
+A2,far_w,vlm_bays,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,2.92,3,0,0,0,0,0,0,3,0,0
+A2,far_w,vlm_list,orange triangle / blue circle / red square,orange triangle / blue circle / red square,ooo,2.09,3,0,0,0,0,0,0,3,0,0
+A3,look,cv1,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,ooo,,2,0,1,0,0,0,0,2,0,1
+A3,look,cvv,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,ooo,,2,0,1,0,0,0,0,2,0,1
+A3,look,vlm_bays,yellow circle / orange square / blue triangle,yellow circle / orange square / blue triangle,ooo,2.57,3,0,0,0,0,0,0,3,0,0
+A3,look,vlm_list,yellow circle / orange square / blue triangle,yellow circle / orange square / blue triangle,ooo,2.88,3,0,0,0,0,0,0,3,0,0
+A3,near,cv1,? / orange square / ?,yellow circle / orange square / blue triangle,-o-,,1,0,0,2,0,0,0,1,0,2
+A3,near,cvv,? / orange square / ?,yellow circle / orange square / blue triangle,-o-,,1,0,0,2,0,0,0,1,0,2
+A3,near,vlm_bays,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,-o-,3.67,1,0,0,2,0,0,0,2,0,1
+A3,near,vlm_list,? / orange square / ?,yellow circle / orange square / blue triangle,-o-,3.83,1,0,0,2,0,0,0,1,0,2
+A3,far,cv1,? / ? / ?,yellow circle / orange square / blue triangle,ooo,,0,0,3,0,0,0,0,0,0,3
+A3,far,cvv,? / ? / ?,yellow circle / orange square / blue triangle,ooo,,0,0,3,0,0,0,0,0,0,3
+A3,far,vlm_bays,yellow circle / orange square / blue triangle,yellow circle / orange square / blue triangle,ooo,3.79,3,0,0,0,0,0,0,3,0,0
+A3,far,vlm_list,yellow circle / orange square / blue triangle,yellow circle / orange square / blue triangle,ooo,2.06,3,0,0,0,0,0,0,3,0,0
+A3,west,cv1,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,oo-,,2,0,0,1,0,0,0,2,0,1
+A3,west,cvv,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,oo-,,2,0,0,1,0,0,0,2,0,1
+A3,west,vlm_bays,yellow circle / ? / orange square,yellow circle / orange square / blue triangle,oo-,8.15,1,0,1,0,1,0,0,1,1,1
+A3,west,vlm_list,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,oo-,2.56,2,0,0,1,0,0,0,2,0,1
+A3,east,cv1,? / orange square / blue triangle,yellow circle / orange square / blue triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A3,east,cvv,? / orange square / blue triangle,yellow circle / orange square / blue triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A3,east,vlm_bays,orange square / ? / blue triangle,yellow circle / orange square / blue triangle,-oo,3.35,1,0,1,0,1,0,0,1,1,1
+A3,east,vlm_list,? / orange square / blue triangle,yellow circle / orange square / blue triangle,-oo,2.67,2,0,0,1,0,0,0,2,0,1
+A3,yaw_r,cv1,? / orange square / blue triangle,yellow circle / orange square / blue triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A3,yaw_r,cvv,? / orange square / blue triangle,yellow circle / orange square / blue triangle,-oo,,2,0,0,1,0,0,0,2,0,1
+A3,yaw_r,vlm_bays,? / ? / ?,yellow circle / orange square / blue triangle,-oo,6.36,0,0,2,1,0,0,0,0,0,3
+A3,yaw_r,vlm_list,? / orange square / blue triangle,yellow circle / orange square / blue triangle,-oo,2.33,2,0,0,1,0,0,0,2,0,1
+A3,yaw_l,cv1,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,oo-,,2,0,0,1,0,0,0,2,0,1
+A3,yaw_l,cvv,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,oo-,,2,0,0,1,0,0,0,2,0,1
+A3,yaw_l,vlm_bays,yellow circle / ? / orange square,yellow circle / orange square / blue triangle,oo-,7.84,1,0,1,0,1,0,0,1,1,1
+A3,yaw_l,vlm_list,yellow circle / orange square / ?,yellow circle / orange square / blue triangle,oo-,2.34,2,0,0,1,0,0,0,2,0,1
+A3,far_w,cv1,yellow circle / ? / ?,yellow circle / orange square / blue triangle,ooo,,1,0,2,0,0,0,0,1,0,2
+A3,far_w,cvv,yellow circle / ? / ?,yellow circle / orange square / blue triangle,ooo,,1,0,2,0,0,0,0,1,0,2
+A3,far_w,vlm_bays,yellow circle / orange square / blue triangle,yellow circle / orange square / blue triangle,ooo,3.32,3,0,0,0,0,0,0,3,0,0
+A3,far_w,vlm_list,yellow circle / orange square / blue triangle,yellow circle / orange square / blue triangle,ooo,1.98,3,0,0,0,0,0,0,3,0,0

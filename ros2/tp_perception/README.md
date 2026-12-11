@@ -10,7 +10,16 @@
 | `viz_node.py` | 오도메트리, `/tp/mission/*`, `/tp/obstacle`, `setup.m` | TF `world → wamv/wamv/base_link`, `/tp/viz` (MarkerArray) | Rviz2 에 코스 · 미션 상태 · 목표점 · 선수각 명령 · 고른 베이 · 항적 표시 (보기 전용) |
 | `release_node.py` | 추진기 토픽 | — | Simulink가 처음 추력을 낼 때 `/vrx/release`를 한 번 부름 |
 | `buoy_fusion_node.py` | 카메라, `/tp/points_filtered`, 오도메트리, `setup.m` | `/tp/buoy/red` · `green` · `yellow` (Vector3) | 카메라 색 방위와 라이다 2D 덩어리를 짝지어 탐색 부표 위치를 냄. 탐색 구역(`SEARCH_AREA`) 밖은 버림 |
-| `mission_chat.py` | `/tp/mission/state`, `/tp/placard`, `/tp/buoy/*`, 사용자 입력 | `/tp/cmd/dock`, `/tp/cmd/loiter` (Vector3, 0.5 s마다 다시 보냄) | LLM(`claude -p`)과 대화해 도킹 베이·돌 부표를 정함. 확인을 받은 뒤에만 보냄 |
+| `mission_chat.py` | `/tp/mission/state`, `/tp/placard`, `/tp/buoy/*`, 사용자 입력 (`--vision`이면 카메라·오도메트리도) | `/tp/cmd/dock`, `/tp/cmd/loiter` (Vector3, 0.5 s마다 다시 보냄) | LLM(`claude -p`)과 대화해 도킹 베이·돌 부표를 정함. 확인을 받은 뒤에만 보냄. `--vision`이면 표식 보는 자리(DockId)에서 사진 한 장을 VLM으로 읽어 표식으로 정한 목표를 베이 번호로 바꿈 |
+
+시험 · 실험용 (주행에는 쓰지 않음)
+
+| 파일 | 내용 |
+|---|---|
+| `vlm_placard.py` | VLM 표식 읽기 공용 모듈 — 프롬프트, `claude -p` 이미지 호출, 배 자세로 베이 배정, `pick_bay` (`mission_chat --vision`도 씀) |
+| `eval_chat.py` | 대화 명령 해석 비교 (LLM vs 낱말 규칙) → `docs/llm_compare/` |
+| `grab_frames.py` | 배를 정해진 자리 8 곳으로 옮기며 표식 사진을 모음 (`tools/collect_placards.sh`가 부름) |
+| `eval_vision.py` | 표식 판정 비교 (OpenCV `camera_node` vs VLM) → `docs/vlm_compare/` |
 
 ## 토픽 약속
 
