@@ -194,7 +194,7 @@ end
 % =====================================================================
 function s = state_name(sid)
 names = {'Gates', 'WP1Go', 'WP1Hold', 'DockLook', 'DockId', 'DockAlign', 'DockIn', 'DockStay', ...
-         'DockOut', 'SearchGo', 'SearchLook', 'SearchCircle', 'WP2Go', 'WP2Hold', 'Obstacle', 'Goal', 'Done', 'DockExit', 'DockVia', 'WP2Via', 'ObsEntry', 'ObsDetour'};
+         'DockOut', 'SearchGo', 'SearchLook', 'SearchCircle', 'WP2Go', 'WP2Hold', 'Obstacle', 'Goal', 'Done', 'DockExit', 'DockVia', 'WP2Via', 'ObsEntry', 'ObsDetour', 'ScanGo', 'ScanSpin', 'BuoyGo', 'BuoyOrbit'};
 if sid >= 1 && sid <= numel(names), s = names{round(sid)}; else, s = 'Wait'; end
 end
 

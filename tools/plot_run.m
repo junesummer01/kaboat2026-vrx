@@ -38,7 +38,7 @@ for k = 1:4, P(br(k, 2) + [-11 11], br(k, 1)*[1 1], '-', 'Color', [.8 .7 0], 'Li
 dm = [-34 -11; -44 -43; -54 -11; -64 -43; -31.8 -26; -31.8 -40; -49 -44.8; -59 -10.2; -67.5 -14];
 P(dm(:, 2), dm(:, 1), 'o', 'Color', [.5 .5 .5], 'MarkerSize', 9);
 og = B('OBS_GOAL');  P(og(1), og(2), 'kp', 'MarkerSize', 14, 'MarkerFaceColor', 'k');   % 장애물 구간 최종점
-scatter(ax, y, x, 6, sid, 'filled');  colormap(ax, turbo(23)); clim(ax, [-0.5 22.5]); cb = colorbar(ax); cb.Label.String = 'sid';
+scatter(ax, y, x, 6, sid, 'filled');  colormap(ax, turbo(27)); clim(ax, [-0.5 26.5]); cb = colorbar(ax); cb.Label.String = 'sid';
 xlabel(ax, '동 [m]'); ylabel(ax, '북 [m]');
 [~, fn] = fileparts(f);
 title(ax, sprintf('%s — 항적 (색 = Stateflow 상태 sid)', fn), 'FontSize', 9, 'Interpreter', 'none');

@@ -5,15 +5,18 @@ Course project for *Autonomous Navigation Capstone Design 2* (2026 Fall). · [�
 A three-thruster WAM-V runs the seven-segment KABOAT composite mission from the start line to the exit gate in one continuous, unattended run in Gazebo/VRX.
 Decision, guidance, control and thrust allocation live in **one Simulink model with a single Stateflow chart** on Windows MATLAB; ROS 2 Python nodes in WSL only do perception and relay commands.
 In the obstacle field the boat is given **only the exit-gate point** — no pre-planned path.
+The search buoys are found with **camera–lidar fusion** (only the search area is known), and the operator can pick the **dock bay and the buoys to circle by chatting with an LLM** while the mission runs.
 
-![Full-mission track](docs/results/run_20261208_002109_track.png)
+![Full-mission track](docs/results/run_20261211_222231_track.png)
 
-*Example full run: all seven segments in 461 s, 100 % inside the geofence, correct dock bay. Color = active Stateflow state. Yellow bars = 22 m barriers, red box = geofence, star = exit-gate goal. Axis labels are Korean (동 = East, 북 = North).*
+*Example full run commanded by chat ([transcript](docs/chat/run_20261211_222231_chat.txt)): "dock at the bay with the red triangle", "circle only the red buoy, counter-clockwise". All seven segments in 415 s, 100 % inside the geofence. Color = active Stateflow state. Yellow bars = 22 m barriers, red box = geofence, star = exit-gate goal. Axis labels are Korean (동 = East, 북 = North).*
 
 ## Features
 
-- Seven segments in one run with no human input: gate channel, two station-keeping points, sideways docking with placard recognition, buoy search and circling, obstacle field, exit gate
-- One Stateflow chart (23 states) sequences the whole mission
+- Seven segments in one run: gate channel, two station-keeping points, sideways docking with placard recognition, buoy search and circling, obstacle field, exit gate
+- One Stateflow chart (27 states) sequences the whole mission
+- Buoy search without known buoy positions: camera color blobs matched with lidar clusters give each buoy's position
+- Mission commands by chat: an LLM turns the operator's words into the dock bay and the buoys to circle (with direction); the boat waits up to 60 s for a command and otherwise uses the defaults in `setup.m`
 - Goal-only obstacle avoidance using our KABOAT2026 arc-bank planner (unmodified copy) with virtual geofence points
 - Three-thruster allocation (2 stern + 1 bow) for sideways docking
 - GCS with a satellite map and four live control plots with running RMS
@@ -30,15 +33,19 @@ cd /mnt/c/path/to/KABOAT2026-VRX
 bash run_all.sh            # wait for "준비 완료" (ready). Options: norviz | headless
 ```
 
-**2. Windows MATLAB** — run the mission:
+**2. Second WSL terminal (optional)** — chat window for mission commands:
+```bash
+bash chat.sh               # e.g. "dock in the middle bay", "circle only green and yellow, both clockwise"
+```
+
+**3. Windows MATLAB** — run the mission:
 ```matlab
 cd 'C:\path\to\KABOAT2026-VRX'
-setup
-open_system('simulink/TP_auto')    % press Run; the GCS opens and the model stops itself 10 s after Done
+addpath tools; run_trial            % cleans build caches, opens the GCS, saves the log; stops 10 s after Done
 ```
 Headless instead: `S = run_trial(900, 0); plot_run;`
 
-**3. Stop** (WSL): `Ctrl+C` in the `run_all.sh` terminal, or `bash stop.sh`.
+**4. Stop** (WSL): `Ctrl+C` in the `run_all.sh` terminal, or `bash stop.sh`.
 
 ## How it works
 
@@ -51,6 +58,8 @@ flowchart LR
     CL["cloud_node<br/>lidar filtering"]
     CA["camera_node<br/>gates, buoy colors, placards"]
     AR["arc_avoidance<br/>arc-bank planner"]
+    BF["buoy_fusion_node<br/>camera + lidar buoy positions"]
+    MC["mission_chat<br/>LLM chat (claude -p)"]
     VZ["viz_node · Rviz2"]
   end
   subgraph WIN["Windows · MATLAB / Simulink"]
@@ -63,6 +72,8 @@ flowchart LR
   GZ -- "lidar, camera" --> CL & CA
   CL & CA -- "/tp/*" --> PER
   AR -- "/tp/vfh" --> PER
+  BF -- "/tp/buoy/*" --> PER
+  MC -- "/tp/cmd/dock, /tp/cmd/loiter" --> PER
   MIS -- "obstacle goal" --> AR
   ALL -- "thrust left/right/bow" --> GZ
   MIS -. "/tp/mission/*" .-> VZ
@@ -76,10 +87,12 @@ flowchart LR
 | `cloud_node.py` | WSL | Levels the lidar cloud with IMU roll/pitch, removes the water surface (≤ 0.3 m) and own hull, reports the nearest point ahead |
 | `camera_node.py` | WSL | Gate-pair center bearing, search-buoy color, dock placard color + shape (40-frame majority vote, circularity for shape) |
 | `arc_avoidance.py` | WSL | Adapter around the competition arc-bank node: topic mapping, virtual fence points, command relay |
+| `buoy_fusion_node.py` | WSL | Search-buoy positions: camera color bearing matched with 2D lidar clusters, kept inside the search area, median of hits |
+| `mission_chat.py` | WSL | Chat window: an LLM turns the operator's words into dock / loiter commands after a confirmation |
 | `viz_node.py`, `release_node.py` | WSL | Rviz markers (view only); releases the boat on the first thrust so every start is identical |
 | `Navigation` | Simulink | GPS → North/East [m], odometry → ψ, u, v (ENU → NED) |
-| `Perception` | Simulink | Subscribes to the perception topics; marks a topic stale after 0.6 s |
-| `Mission` | Simulink | **One Stateflow chart, 23 states**; bay selection (`pick_bay`) is a chart function |
+| `Perception` | Simulink | Subscribes to the perception and command topics; marks a perception topic stale after 0.6 s, keeps the last buoy positions and commands |
+| `Mission` | Simulink | **One Stateflow chart, 27 states**; bay selection (`pick_bay`) and buoy selection (`next_buoy`, `skipm`) are chart functions |
 | `Guidance` | Simulink | LOS (gates), approach, station keeping, sideways docking, loiter vector field (buoys), arc-command following + geofence guard (obstacles) |
 | `Control` | Simulink | Heading PD, surge PI, sway PI (structure from our KABOAT2026 model) |
 | `Allocation` | Simulink | Heading-priority allocation of surge force, sway force and yaw moment to the three thrusters |
@@ -93,10 +106,56 @@ flowchart LR
 |---|---|---|
 | 1 | Gate channel (6 red/green pairs) | LOS along the line through the gate centers (look-ahead 5 m, 1.3 m/s). The camera gate bearing is blended in at 30 % and ignored if it disagrees with the map by more than 15°. Switches to the next gate after passing its North coordinate. |
 | 2, 5 | Station keeping (WP1, WP2) | Stops 3 m off the buoy, so the buoy does not end up between the hulls. A position loop feeds the surge and sway PI loops while the heading is held. Done after 6 s within 1.5 m at ≤ 0.15 m/s. |
-| 3 | Sideways docking | Reads the three placards from a look point about 16 m away; `pick_bay` picks the bay whose placard matches the target color + shape. 5.5 m in front of that bay the boat turns to heading West and slides sideways (starboard) into the bay with the bow thruster, holding heading and limiting surge to ±0.15 m/s. Holds 5 s, slides out, leaves to the West. |
-| 4 | Buoy search | Approaches each buoy, confirms its color with the camera at 11 m, then circles it at 5 m radius with a vector field — red and green clockwise, yellow counter-clockwise. Next buoy after 2π + 0.35 rad. |
+| 3 | Sideways docking | Reads the three placards from a look point about 16 m away. The target is the chat command — a bay number, or a placard color + shape that `pick_bay` matches to a bay — or, if no command arrives within `CMD_WAIT` (60 s), the placard in `setup.m`. 5.5 m in front of that bay the boat turns to heading West and slides sideways (starboard) into the bay with the bow thruster, holding heading and limiting surge to ±0.15 m/s. Holds 5 s, slides out, leaves to the West. |
+| 4 | Buoy search | Goes to a scan point in the search area and turns in place while `buoy_fusion_node` locates the red, green and yellow buoys (a second scan point is used if one is missing). Then it visits the commanded buoys, nearest first, and circles each at 5 m radius with a vector field around the live fused position, in the commanded direction (default: red and green clockwise, yellow counter-clockwise). Next buoy after 2π + 0.35 rad. |
 | 6 | Obstacle field | Goal-only arc-bank avoidance, below. |
 | 7 | Exit gate | Gate center, then a point 6 m beyond; stop. |
+
+### Buoy search: camera–lidar fusion
+
+`buoy_fusion_node.py` knows only the search area (`SEARCH_AREA` in `setup.m`), not the buoy positions.
+1. Groups the filtered lidar cloud into 2D clusters on a 0.4 m grid and drops clusters wider than 2.5 m (dock walls and similar).
+2. Finds red, green and yellow blobs in the camera image and measures their bearing.
+3. Pairs a blob with a cluster when the bearings agree within 3° and the blob height fits the cluster range.
+4. Converts the pair to North/East with the boat pose and drops it if it is outside the search area (gate and fence buoys).
+5. Uses the median of the recent hits per color, confirmed after 5 hits. A confirmed buoy keeps being updated from lidar alone while the camera looks away during circling.
+
+The estimates are published on `/tp/buoy/red`, `/tp/buoy/green`, `/tp/buoy/yellow` (`[0, 0]` = not found yet). In the test runs they were within about 0.7 m of the true buoys.
+
+### Mission commands by chat (LLM)
+
+`bash chat.sh` opens a chat window in WSL. The LLM only sets **goals**; the Stateflow chart still drives the boat, so a wrong or slow answer cannot steer it.
+
+```mermaid
+flowchart LR
+  U["Operator"] <--> C["mission_chat.py"]
+  C <-- "claude -p (JSON schema)" --> L["LLM"]
+  C -- "/tp/cmd/dock, /tp/cmd/loiter (2 Hz)" --> S["Simulink Mission chart"]
+  S -. "/tp/mission/state, /tp/placard, /tp/buoy/*" .-> C
+```
+
+- Every message is sent with the current status (mission state, placards the camera sees, buoys found, commands already sent), so the operator can ask "what placards do you see?" or "did you find all buoys?".
+- The LLM repeats the command back and sends it only after the operator confirms. The values are range-checked before they are published.
+- Commands are re-sent every 0.5 s, so they can be given before or during the run. The chart waits at the dock look point and during the buoy scan for up to `CMD_WAIT` (60 s), then falls back to `setup.m`.
+- The order of the buoys is chosen by the boat (nearest first).
+- The LLM runs through Claude Code in non-interactive mode (`claude -p`) with the operator's Claude subscription login, so no API key is needed. `bash chat.sh --backend rule` is a keyword-only parser for testing without an LLM.
+
+| Topic | x | y | z |
+|---|---|---|---|
+| `/tp/cmd/dock` | bay 1 West · 2 middle · 3 East (0 = by placard) | placard color | placard shape |
+| `/tp/cmd/loiter` | buoys to circle, bits 1 red · 2 green · 4 yellow | clockwise bits | 1 = valid |
+
+Example from the run above ([full transcript](docs/chat/run_20261211_222231_chat.txt)):
+
+| Operator | LLM |
+|---|---|
+| What placards do you see? | West bay blue square, middle green circle, East red triangle. |
+| Then dock at the red triangle | Dock at the bay with the red triangle — currently the East bay. Send it? |
+| Yes | Sent. *(→ `/tp/cmd/dock` = 0, red, triangle)* |
+| Did you find all buoys? | Yes: red (27.5, −31.0), green (23.1, −56.5), yellow (7.5, −41.9). Which ones to circle? |
+| Only red, counter-clockwise, skip the rest | Only red, counter-clockwise. Send it? → Sent. |
+
+Another run ([transcript](docs/chat/run_20261211_221255_chat.txt), [track](docs/results/run_20261211_221255_track.png)): middle bay, green and yellow both clockwise — docked in bay 2, yellow +378°, green +378°, red skipped.
 
 ### Obstacle field: goal-only arc-bank avoidance
 
@@ -158,6 +217,8 @@ If VRX is elsewhere: `VRX_WS=/path/to/vrx_ws bash run_all.sh`.
 
 Windows: MATLAB R2024b with Simulink, Stateflow and ROS Toolbox. No build step is needed: `simulink/TP_auto.slx` is included.
 
+Chat commands (optional): [Claude Code](https://code.claude.com) installed in WSL and logged in once with `claude` (a Claude subscription account).
+
 ## Usage
 
 ### Demo (with GCS)
@@ -167,20 +228,22 @@ Windows: MATLAB R2024b with Simulink, Stateflow and ROS Toolbox. No build step i
    bash run_all.sh            # options: norviz | headless
    ```
    Wait for `준비 완료` ("ready"). The boat is held at the start until the first thrust.
-2. Windows MATLAB:
+2. Second WSL terminal (optional): `bash chat.sh`. Type `상태` (status) to see the mission state. Commands can be given now or later; keep the window open, it keeps re-sending them.
+3. Windows MATLAB:
    ```matlab
    cd 'C:\path\to\KABOAT2026-VRX'
-   setup
-   open_system('simulink/TP_auto')    % press Run
+   addpath tools; run_trial
    ```
-   The model checks the topics, measures the real-time factor for 4 s, opens the GCS, and stops itself 10 s after `Done` (thrust 0, log saved, summary printed).
-3. Stop everything (WSL): `Ctrl+C`, or `bash stop.sh` from another terminal. Always do this; a leftover `gz sim` keeps using memory.
+   `run_trial` deletes old build caches (`clean_cache`) and opens **this repo's** model. The model checks the topics, measures the real-time factor for 4 s, opens the GCS, and stops itself 10 s after `Done` (thrust 0, log saved, summary printed).
+   To use the Run button instead: `clean_cache; setup; open_system('simulink/TP_auto')`.
+4. Stop everything (WSL): `Ctrl+C`, or `bash stop.sh` from another terminal. Always do this; a leftover `gz sim` keeps using memory.
 
 ### Headless runs and tools
 
 ```matlab
 S = run_trial(900, 0);   % max 900 s, no GCS window
 plot_run;                % newest log -> logs/run_<time>_track.png, _plots.png
+eval_search([], 1);      % grade the buoy circles against the true buoys (arg 2 = clockwise bits)
 load docs/results/run_20261208_002109.mat; tp_summary(S);   % re-print a saved run
 gcs_replay('docs/results/run_20261208_002109.mat', 420, 'gcs.png')   % GCS screenshot at t = 420 s
 gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % replay a log as a real-time GCS video
@@ -197,7 +260,9 @@ All mission constants are in [`setup.m`](setup.m): course points, speeds, gains,
 
 | Setting | Where | Default |
 |---|---|---|
-| Target placard | `DOCK_TARGET_COLOR` (1 red, 2 green, 3 blue, 4 orange, 5 yellow), `DOCK_TARGET_SHAPE` (1 triangle, 2 circle, 3 square) | red triangle |
+| Target placard when no chat command | `DOCK_TARGET_COLOR` (1 red, 2 green, 3 blue, 4 orange, 5 yellow), `DOCK_TARGET_SHAPE` (1 triangle, 2 circle, 3 square) | red triangle |
+| Chat commands | `CMD_MODE` (0 = ignore waiting, 1 = wait), `CMD_WAIT` [s] | 1, 60 |
+| Buoy search | `SEARCH_MODE` (0 = known positions `SEARCH_NEC`, 1 = fusion), `SEARCH_AREA`, `SEARCH_SCAN`, `SEARCH_SPIN` | 1 (fusion) |
 | Speeds | `U_CRUISE`, `U_GATE`, `U_OBS`, `U_APPR`, `U_LOITER` | 1.7, 1.3, 0.9, 0.6, 1.2 m/s |
 | Obstacle supervisor | `OBS_DETOUR` | 0 (goal only) |
 | ROS domain | `ros_domain_id` (must match `ROS_DOMAIN_ID` in WSL) | 7 |
@@ -205,7 +270,7 @@ All mission constants are in [`setup.m`](setup.m): course points, speeds, gains,
 
 ## Building from scratch
 
-- **Simulink model:** `simulink/build_tp_auto.m` builds `TP_auto.slx` from scratch: blocks, Stateflow chart, MATLAB Function code. The model is never edited by hand; change the script and run `build_tp_auto`. After a rebuild, delete `slprj/`, `TP_auto.slxc` and `+bus_conv_fcns/` before the next run.
+- **Simulink model:** `simulink/build_tp_auto.m` builds `TP_auto.slx` from scratch: blocks, Stateflow chart, MATLAB Function code. The model is never edited by hand; change the script and run `build_tp_auto`. `run_trial` deletes the build caches before every run (`tools/clean_cache.m`).
 - **Boat:** `sim/make_wamv.sh` generates the WAM-V URDF from the VRX xacro plus our bow-thruster and sensor xacros.
 - **World:** `sim/haeyangnuri.sdf` is the course world, unmodified. `sim/haeyang.launch.py` starts it with the boat and the ROS–Gazebo bridges.
 - **Perception:** single Python files in `ros2/tp_perception/`; no colcon build. See [its README](ros2/tp_perception/README.md) for the topic conventions.
@@ -213,7 +278,9 @@ All mission constants are in [`setup.m`](setup.m): course points, speeds, gains,
 ## Troubleshooting
 
 - **MATLAB sees no topics** → `ROS_DOMAIN_ID` in WSL and `ros_domain_id` in `setup.m` must match (both 7). `tp_auto_init` sets MATLAB's global ROS 2 profile DomainID to this value.
-- **Bus field-count error at start** → delete `slprj/`, `TP_auto.slxc` and `+bus_conv_fcns/`, then run again.
+- **Bus field-count error at start** → old build caches (`slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/` in the repo root or `simulink/`). `run_trial` removes them; before the Run button, type `clean_cache`.
+- **The boat ignores chat commands** → make sure the running model is this repo's `simulink/TP_auto.slx`: `ros2 topic info -v /tp/cmd/dock` must list a `TP_auto_*` subscriber. Use `run_trial` from the repo folder.
+- **Chat shows `No such file or directory: 'claude'` or a login error** → install Claude Code in WSL and run `claude` once to log in; `chat.sh` adds `~/.local/bin` to `PATH`.
 - **Required GPS topic not visible** (for example after Rviz crashed) → `bash stop.sh`, then `bash run_all.sh` again.
 - **`cv_bridge` crashes** with NumPy 2 from `~/.local` → `run_all.sh` already sets `PYTHONNOUSERSITE=1`.
 - **`.sh` fails** with `$'\r'` → the files must keep LF endings (`.gitattributes` enforces this).
@@ -222,6 +289,7 @@ All mission constants are in [`setup.m`](setup.m): course points, speeds, gains,
 
 ```
 run_all.sh / stop.sh        WSL: start / stop world, boat, perception nodes, Rviz2
+chat.sh                     WSL: chat window for dock / loiter commands
 setup.m                     All constants: course points, speeds, gains, ROS domain
 simulink/
   build_tp_auto.m           Builds TP_auto.slx from scratch
@@ -231,10 +299,13 @@ simulink/
   tp_summary.m, gcs_tags.m  Run summary / log column order
 ros2/tp_perception/         Perception nodes (single Python files)
   arc_avoidance.py          Adapter: topic mapping, virtual fence points, /tp/vfh relay
+  buoy_fusion_node.py       Search-buoy positions from camera + lidar
+  mission_chat.py           LLM chat → /tp/cmd/dock, /tp/cmd/loiter
   kaboat2026/               Competition arc-bank node, unmodified copy
 sim/                        Launch file, WAM-V xacros, Rviz config, world (course copy)
-tools/                      run_trial.m, plot_run.m, gcs_replay.m, gcs_video.m, export_screens.m
+tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m
 docs/results/               Example run logs and figures
+docs/chat/                  Chat transcripts of the example runs
 docs/gcs/                   GCS screenshots
 docs/simulink/              Screenshots of every subsystem and the Stateflow chart
 docs/notes/README_ko.md     Korean notes with segment-by-segment details
@@ -244,7 +315,8 @@ docs/notes/README_ko.md     Korean notes with segment-by-segment details
 
 - Simulation only; perception thresholds are tuned to this world's lighting and buoy models.
 - Course points (gates, waypoints, dock, buoys, geofence, exit gate) come from the course spec and are stored in `setup.m`. Inside the obstacle field only the exit-gate center is used as a goal.
-- Buoy search uses the known buoy positions for the approach and the camera only for color.
+- Buoy search uses only the search area; the buoy positions come from camera–lidar fusion. Set `SEARCH_MODE = 0` to use the known positions instead.
+- The LLM never commands thrust or heading; it only sets the dock target and the buoys to circle.
 - Code comments, console output and figure labels are in Korean.
 
 ---
@@ -257,6 +329,11 @@ docs/notes/README_ko.md     Korean notes with segment-by-segment details
 추진기 3개(선미 2 + 선수 1)를 단 WAM-V가 Gazebo/VRX에서 KABOAT 종합임무 일곱 구간을 출발선부터 종료 게이트까지 사람 손 없이 한 번에 돈다.
 판단·유도·제어·추력배분은 Windows MATLAB의 **Simulink 모델 하나와 Stateflow 차트 하나**에 있고, WSL의 ROS 2 파이썬 노드는 인지와 지령 중계만 한다.
 장애물 구간에서는 **종료 게이트 점 하나만** 준다. 미리 짠 경로는 없다.
+탐색 부표는 **카메라·라이다 퓨전**으로 찾고(탐색 구역만 앎), 운용자는 주행 중 **LLM과 대화해 도킹 베이와 돌 부표를 정할** 수 있다.
+
+![전 구간 항적](docs/results/run_20261211_222231_track.png)
+
+*대화로 명령한 전 구간 예시([대화 기록](docs/chat/run_20261211_222231_chat.txt)): "빨간 삼각형 있는 베이로 대", "빨강만 반시계로 돌아". 일곱 구간 415 s, 경계 안 100 %. 색 = Stateflow 상태.*
 
 ### 빠른 실행
 
@@ -268,20 +345,26 @@ cd /mnt/c/경로/KABOAT2026-VRX
 bash run_all.sh            # "준비 완료"가 찍힐 때까지 기다림. 옵션: norviz | headless
 ```
 
-**2. Windows MATLAB** — 임무 실행:
+**2. 두 번째 WSL 터미널 (선택)** — 대화로 임무 명령:
+```bash
+bash chat.sh               # 예: "가운데 베이로 도킹해", "초록이랑 노랑만 둘 다 시계방향으로 돌아"
+```
+
+**3. Windows MATLAB** — 임무 실행:
 ```matlab
 cd 'C:\경로\KABOAT2026-VRX'
-setup
-open_system('simulink/TP_auto')    % Run 버튼. GCS가 뜨고, Done 10초 뒤 스스로 멈춤
+addpath tools; run_trial            % 빌드 캐시 정리, GCS, 기록 저장. Done 10초 뒤 스스로 멈춤
 ```
 GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 
-**3. 끄기** (WSL): `run_all.sh` 터미널에서 `Ctrl+C`, 또는 `bash stop.sh`.
+**4. 끄기** (WSL): `run_all.sh` 터미널에서 `Ctrl+C`, 또는 `bash stop.sh`.
 
 ### 기능
 
-- 일곱 구간을 사람 개입 없이 한 번에: 항로 게이트, 위치유지 두 곳, 표식을 읽고 옆걸음으로 들어가는 도킹, 부표 탐색·선회, 장애물 구간, 종료 게이트
-- Stateflow 차트 하나(23 상태)가 임무 전체를 차례로 돌림
+- 일곱 구간을 한 번에: 항로 게이트, 위치유지 두 곳, 표식을 읽고 옆걸음으로 들어가는 도킹, 부표 탐색·선회, 장애물 구간, 종료 게이트
+- Stateflow 차트 하나(27 상태)가 임무 전체를 차례로 돌림
+- 부표 위치를 모르고 찾는 탐색: 카메라 색 덩어리와 라이다 덩어리를 짝지어 부표마다 위치를 냄
+- 대화로 임무 명령: LLM이 운용자의 말을 도킹 베이와 돌 부표(방향 포함)로 바꿈. 배는 명령을 최대 60 s 기다리고, 없으면 `setup.m` 기본값대로 감
 - KABOAT2026 대회 아크뱅크 계획기(원본 사본)와 가상 경계 점으로 최종점만 주는 장애물 회피
 - 옆걸음 도킹을 위한 3 추진기 배분 (선미 2 + 선수 1)
 - 위성지도와 RMS가 붙은 실시간 제어 플롯 넷의 GCS
@@ -299,10 +382,12 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 | `cloud_node.py` | WSL | IMU 롤·피치로 점군 수평 보정, 수면(0.3 m 이하)·자기 선체 제거, 앞쪽 최근접 점 |
 | `camera_node.py` | WSL | 게이트 쌍 중심 방위, 탐색 부표 색, 도크 표식 색·모양 (40장 다수결, 모양은 원형도) |
 | `arc_avoidance.py` | WSL | 대회 아크뱅크 노드를 감싼 어댑터: 토픽 이음, 가상 경계 점, 지령 중계 |
+| `buoy_fusion_node.py` | WSL | 탐색 부표 위치: 카메라 색 방위와 라이다 2D 덩어리를 짝짓고, 탐색 구역 안만, 최근 값의 중앙값 |
+| `mission_chat.py` | WSL | 대화창: LLM이 운용자의 말을 확인받은 뒤 도킹·로이터링 명령으로 보냄 |
 | `viz_node.py`, `release_node.py` | WSL | Rviz 마커(보기 전용), 첫 추력 때 배를 풀어 출발을 매번 같게 함 |
 | `Navigation` | Simulink | GPS → 북·동 [m], 오도메트리 → ψ, u, v (ENU → NED) |
-| `Perception` | Simulink | 인지 토픽 구독, 0.6 s 넘게 끊기면 "못 봄" |
-| `Mission` | Simulink | **Stateflow 차트 하나, 23 상태**. 베이 선택(`pick_bay`)은 차트 함수 |
+| `Perception` | Simulink | 인지·명령 토픽 구독. 인지 토픽은 0.6 s 넘게 끊기면 "못 봄", 부표 위치와 명령은 마지막 값 유지 |
+| `Mission` | Simulink | **Stateflow 차트 하나, 27 상태**. 베이 선택(`pick_bay`), 부표 선택(`next_buoy`, `skipm`)은 차트 함수 |
 | `Guidance` | Simulink | LOS(게이트), 접근, 위치유지, 옆걸음 도킹, 선회 벡터장(부표), 아크 지령 추종 + 경계 가드(장애물) |
 | `Control` | Simulink | 선수각 PD, 전후속도 PI, 횡속도 PI (KABOAT2026 모델 구조) |
 | `Allocation` | Simulink | 전후력·횡력·선회 모멘트를 선수각 우선으로 추진기 셋에 배분 |
@@ -316,10 +401,48 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 |---|---|---|
 | 1 | 항로 게이트 (적·녹 6쌍) | 게이트 중심을 잇는 직선을 LOS로 따라감(앞보기 5 m, 1.3 m/s). 카메라 게이트 방위를 30 % 섞고, 지도와 15° 넘게 어긋나면 버림. 게이트의 북 좌표를 지나면 다음 게이트 |
 | 2, 5 | 위치유지 (WP1, WP2) | 부표에서 3 m 떨어진 자리에 섬(부표가 쌍동선 사이에 끼지 않게). 위치 고리가 전후·횡 속도 PI에 지령을 주고 선수각은 유지. 1.5 m 안에서 0.15 m/s 이하로 6 s 머물면 다음 구간 |
-| 3 | 옆걸음 도킹 | 약 16 m 떨어진 관측 지점에서 표식 셋을 읽고, `pick_bay`가 지정 색·모양의 베이를 고름. 그 베이 앞 5.5 m에서 서향으로 선 뒤 선수 추진기로 우현 옆걸음해 들어감(선수각 유지, 전후 ±0.15 m/s 제한). 5 s 정지 후 옆걸음으로 나와 서쪽으로 빠짐 |
-| 4 | 부표 탐색 | 부표마다 11 m 앞에서 카메라로 색을 확인하고, 반경 5 m 벡터장으로 선회 — 빨강·초록 시계, 노랑 반시계. 2π + 0.35 rad 돌면 다음 부표 |
+| 3 | 옆걸음 도킹 | 약 16 m 떨어진 관측 지점에서 표식 셋을 읽음. 목표는 대화 명령(베이 번호, 또는 `pick_bay`가 베이로 바꾸는 표식 색·모양)이고, `CMD_WAIT`(60 s) 안에 명령이 없으면 `setup.m`의 지정 표식. 그 베이 앞 5.5 m에서 서향으로 선 뒤 선수 추진기로 우현 옆걸음해 들어감(선수각 유지, 전후 ±0.15 m/s 제한). 5 s 정지 후 옆걸음으로 나와 서쪽으로 빠짐 |
+| 4 | 부표 탐색 | 탐색 구역의 관측 지점에서 제자리로 돌며 `buoy_fusion_node`가 빨강·초록·노랑 부표 위치를 찾음(못 찾은 색이 있으면 둘째 관측 지점). 명령받은 부표를 가까운 것부터 찾아가 퓨전 위치를 중심으로 반경 5 m 벡터장 선회, 방향은 명령대로(기본: 빨강·초록 시계, 노랑 반시계). 2π + 0.35 rad 돌면 다음 부표 |
 | 6 | 장애물 구간 | 최종점만 주는 아크뱅크 회피 (아래) |
 | 7 | 종료 게이트 | 게이트 중심, 그다음 6 m 너머 점에서 정지 |
+
+#### 부표 탐색: 카메라·라이다 퓨전
+
+`buoy_fusion_node.py`는 탐색 구역(`setup.m`의 `SEARCH_AREA`)만 알고 부표 위치는 모른다.
+1. 걸러진 라이다 점군을 0.4 m 격자로 묶어 2D 덩어리를 만들고, 지름 2.5 m를 넘는 덩어리(도크 벽 등)는 버린다.
+2. 카메라에서 빨강·초록·노랑 덩어리를 찾아 방위를 잰다.
+3. 방위가 3° 안으로 같고 화면 높이가 거리와 맞는 라이다 덩어리와 짝짓는다.
+4. 배 위치로 북·동 좌표를 내고, 탐색 구역 밖이면 버린다(게이트·경계 부표).
+5. 색마다 최근 값의 중앙값을 쓰고 5번 넘게 보면 확정한다. 확정된 부표는 선회 중 카메라가 딴 데를 봐도 라이다만으로 계속 갱신한다.
+
+결과는 `/tp/buoy/red`, `/tp/buoy/green`, `/tp/buoy/yellow`로 낸다(`[0, 0]` = 아직 못 찾음). 시험 주행에서 실제 부표와 약 0.7 m 안이었다.
+
+#### 대화로 임무 명령 (LLM)
+
+`bash chat.sh`가 WSL에 대화창을 연다. LLM은 **목표만** 정하고 배는 여전히 Stateflow 차트가 몬다. 그래서 LLM이 틀리거나 느려도 배를 엉뚱하게 움직이지 않는다.
+
+- 말할 때마다 지금 상황(미션 상태, 카메라가 본 표식, 찾은 부표, 이미 보낸 명령)을 함께 넘기므로 "표식 뭐 보여?", "부표 다 찾았어?" 같은 질문에도 답한다.
+- LLM이 명령을 정리해 되묻고, 운용자가 확인해야 보낸다. 값은 보내기 전에 범위를 검사한다.
+- 명령은 0.5 s마다 다시 보내므로 출발 전에도, 주행 중에도 줄 수 있다. 차트는 도킹 관측 지점과 부표 훑기에서 최대 `CMD_WAIT`(60 s) 기다리고, 없으면 `setup.m` 기본값으로 간다.
+- 부표를 도는 순서는 배가 정한다(가까운 것부터).
+- LLM은 Claude Code 비대화 모드(`claude -p`)로 부르며 운용자의 Claude 구독 로그인을 쓴다. API 키가 필요 없다. `bash chat.sh --backend rule`은 LLM 없이 낱말만 읽는 시험용이다.
+
+| 토픽 | x | y | z |
+|---|---|---|---|
+| `/tp/cmd/dock` | 베이 1 서 · 2 가운데 · 3 동 (0 = 표식으로) | 표식 색 | 표식 모양 |
+| `/tp/cmd/loiter` | 돌 부표 비트 1 빨강 · 2 초록 · 4 노랑 | 시계방향 비트 | 1 = 유효 |
+
+위 항적의 대화 ([전체](docs/chat/run_20261211_222231_chat.txt)):
+
+| 운용자 | LLM |
+|---|---|
+| 지금 베이 표식 뭐 보여? | 서쪽(1번)이 파랑 네모, 가운데(2번)가 초록 원, 동쪽(3번)이 빨강 삼각형이에요. |
+| 그럼 빨간 삼각형 있는 베이로 대 | 빨강 삼각형 표식 베이로 도킹할게요. 지금은 동쪽(3번)에 보여요. 이대로 보낼까요? |
+| 응 | 보냈어요. *(→ `/tp/cmd/dock` = 0, 빨강, 삼각형)* |
+| 부표 다 찾았어? | 네, 빨강 (27.5, −31.0), 초록 (23.1, −56.5), 노랑 (7.5, −41.9)이에요. 어느 부표를 돌까요? |
+| 빨강만 반시계로 한 바퀴 돌고 나머지는 돌지 마 | 빨강만 반시계로 돌게요. 이대로 보낼까요? → 보냈어요. |
+
+다른 시행([대화](docs/chat/run_20261211_221255_chat.txt), [항적](docs/results/run_20261211_221255_track.png)): 가운데 베이, 초록·노랑 둘 다 시계 — 2번 베이 도킹, 노랑 +378°, 초록 +378°, 빨강은 건너뜀.
 
 #### 장애물 구간: 최종점만 주는 아크뱅크 회피
 
@@ -381,6 +504,8 @@ VRX가 다른 자리에 있으면 `VRX_WS=/경로/vrx_ws bash run_all.sh`.
 
 Windows: MATLAB R2024b + Simulink, Stateflow, ROS Toolbox. `simulink/TP_auto.slx`가 들어 있어 빌드 단계는 없다.
 
+대화 명령(선택): WSL에 [Claude Code](https://code.claude.com)를 설치하고 `claude`를 한 번 실행해 Claude 구독 계정으로 로그인해 둔다.
+
 ### 사용법
 
 #### 실행 (GCS 포함)
@@ -390,20 +515,22 @@ Windows: MATLAB R2024b + Simulink, Stateflow, ROS Toolbox. `simulink/TP_auto.slx
    bash run_all.sh            # 옵션: norviz | headless
    ```
    `준비 완료`가 찍힐 때까지 기다린다. 배는 첫 추력 전까지 출발선에 묶여 있다.
-2. Windows MATLAB:
+2. 두 번째 WSL 터미널(선택): `bash chat.sh`. `상태`를 치면 지금 미션 상태가 나온다. 명령은 지금 줘도 되고 주행 중에 줘도 된다. 창을 켜 두면 계속 다시 보낸다.
+3. Windows MATLAB:
    ```matlab
    cd 'C:\경로\KABOAT2026-VRX'
-   setup
-   open_system('simulink/TP_auto')    % Run 버튼
+   addpath tools; run_trial
    ```
-   모델이 토픽을 확인하고 4 s 동안 실시간 비율을 잰 뒤 GCS를 띄운다. `Done` 10 s 뒤 스스로 멈춘다(추력 0, 기록 저장, 요약 출력).
-3. 끝내기 (WSL): `Ctrl+C` 또는 다른 터미널에서 `bash stop.sh`. 꼭 끈다. `gz sim`이 남으면 메모리를 계속 쓴다.
+   `run_trial`은 남은 빌드 캐시를 지우고(`clean_cache`) **이 레포의** 모델을 연다. 모델이 토픽을 확인하고 4 s 동안 실시간 비율을 잰 뒤 GCS를 띄운다. `Done` 10 s 뒤 스스로 멈춘다(추력 0, 기록 저장, 요약 출력).
+   Run 버튼으로 돌리려면: `clean_cache; setup; open_system('simulink/TP_auto')`.
+4. 끝내기 (WSL): `Ctrl+C` 또는 다른 터미널에서 `bash stop.sh`. 꼭 끈다. `gz sim`이 남으면 메모리를 계속 쓴다.
 
 #### GCS 없이 실행, 도구
 
 ```matlab
 S = run_trial(900, 0);   % 최대 900 s, GCS 창 없이
 plot_run;                % 가장 최근 기록 -> logs/run_<시각>_track.png, _plots.png
+eval_search([], 1);      % 부표 선회를 실제 부표 기준으로 채점 (둘째 인자 = 시계방향 비트)
 load docs/results/run_20261208_002109.mat; tp_summary(S);   % 저장된 시행 요약 다시 보기
 gcs_replay('docs/results/run_20261208_002109.mat', 420, 'gcs.png')   % t = 420 s GCS 화면
 gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % 기록을 실시간 속도 GCS 영상으로
@@ -420,7 +547,9 @@ gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % 기록을
 
 | 설정 | 위치 | 기본값 |
 |---|---|---|
-| 지정 표식 | `DOCK_TARGET_COLOR` (1 빨강, 2 초록, 3 파랑, 4 주황, 5 노랑), `DOCK_TARGET_SHAPE` (1 삼각형, 2 원, 3 네모) | 빨강 삼각형 |
+| 대화 명령이 없을 때 지정 표식 | `DOCK_TARGET_COLOR` (1 빨강, 2 초록, 3 파랑, 4 주황, 5 노랑), `DOCK_TARGET_SHAPE` (1 삼각형, 2 원, 3 네모) | 빨강 삼각형 |
+| 대화 명령 | `CMD_MODE` (0 = 기다리지 않음, 1 = 기다림), `CMD_WAIT` [s] | 1, 60 |
+| 부표 탐색 | `SEARCH_MODE` (0 = 알려진 위치 `SEARCH_NEC`, 1 = 퓨전), `SEARCH_AREA`, `SEARCH_SCAN`, `SEARCH_SPIN` | 1 (퓨전) |
 | 속도 | `U_CRUISE`, `U_GATE`, `U_OBS`, `U_APPR`, `U_LOITER` | 1.7, 1.3, 0.9, 0.6, 1.2 m/s |
 | 장애물 상위 판단 | `OBS_DETOUR` | 0 (최종점만) |
 | ROS 도메인 | `ros_domain_id` (WSL의 `ROS_DOMAIN_ID`와 같아야 함) | 7 |
@@ -428,7 +557,7 @@ gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % 기록을
 
 ### 처음부터 만들기
 
-- **Simulink 모델:** `simulink/build_tp_auto.m`이 블록, Stateflow 차트, MATLAB Function 코드까지 `TP_auto.slx`를 처음부터 만든다. 모델은 손으로 고치지 않는다. 스크립트를 고치고 `build_tp_auto`를 돌린다. 다시 만든 뒤에는 다음 실행 전에 `slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/`를 지운다.
+- **Simulink 모델:** `simulink/build_tp_auto.m`이 블록, Stateflow 차트, MATLAB Function 코드까지 `TP_auto.slx`를 처음부터 만든다. 모델은 손으로 고치지 않는다. 스크립트를 고치고 `build_tp_auto`를 돌린다. `run_trial`이 시행마다 빌드 캐시를 지운다(`tools/clean_cache.m`).
 - **배:** `sim/make_wamv.sh`가 VRX xacro에 선수 추진기·센서 xacro를 더해 WAM-V URDF를 만든다.
 - **월드:** `sim/haeyangnuri.sdf`는 강의 월드 그대로다. `sim/haeyang.launch.py`가 배, ROS–Gazebo 브리지와 함께 띄운다.
 - **인지:** `ros2/tp_perception/`의 단일 파이썬 파일들이라 colcon 빌드가 없다. 토픽 약속은 [그 폴더의 README](ros2/tp_perception/README.md).
@@ -436,7 +565,9 @@ gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % 기록을
 ### 문제 해결
 
 - **MATLAB에서 토픽이 안 보임** → WSL의 `ROS_DOMAIN_ID`와 `setup.m`의 `ros_domain_id`가 같아야 한다(둘 다 7). `tp_auto_init`이 MATLAB 전체 ROS 2 프로필 DomainID를 이 값으로 바꾼다.
-- **시작하자마자 버스 필드 수 오류** → `slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/`를 지우고 다시 실행.
+- **시작하자마자 버스 필드 수 오류** → 레포 맨 위나 `simulink/`에 남은 빌드 캐시(`slprj/`, `TP_auto.slxc`, `+bus_conv_fcns/`). `run_trial`이 지운다. Run 버튼 전에는 `clean_cache`.
+- **배가 대화 명령을 안 따름** → 실행 중인 모델이 이 레포의 `simulink/TP_auto.slx`인지 확인. `ros2 topic info -v /tp/cmd/dock`에 `TP_auto_*` 구독자가 보여야 한다. 레포 폴더에서 `run_trial`로 실행한다.
+- **대화창에 `No such file or directory: 'claude'`나 로그인 오류** → WSL에 Claude Code를 설치하고 `claude`를 한 번 실행해 로그인. `chat.sh`가 `~/.local/bin`을 `PATH`에 넣는다.
 - **필수 GPS 토픽이 안 보임** (예: Rviz가 죽은 뒤) → `bash stop.sh` 후 `bash run_all.sh` 다시.
 - **`cv_bridge`가 죽음** (`~/.local`의 NumPy 2) → `run_all.sh`가 이미 `PYTHONNOUSERSITE=1`을 건다.
 - **`.sh`가 `$'\r'` 오류** → 줄끝이 LF여야 한다(`.gitattributes`가 고정).
@@ -445,6 +576,7 @@ gcs_video('docs/results/run_20261208_002109.mat', 'gcs.mp4', 5)      % 기록을
 
 ```
 run_all.sh / stop.sh        WSL: 월드·배·인지 노드·Rviz2 띄우기 / 끄기
+chat.sh                     WSL: 도킹·로이터링 명령 대화창
 setup.m                     모든 상수: 코스 지점, 속도, 게인, ROS 도메인
 simulink/
   build_tp_auto.m           TP_auto.slx 를 처음부터 만든다
@@ -454,10 +586,13 @@ simulink/
   tp_summary.m, gcs_tags.m  주행 요약 / 기록 열 순서
 ros2/tp_perception/         인지 노드 (단일 파이썬 파일)
   arc_avoidance.py          어댑터: 토픽 이음, 가상 경계 점, /tp/vfh 중계
+  buoy_fusion_node.py       카메라 + 라이다로 탐색 부표 위치
+  mission_chat.py           LLM 대화 → /tp/cmd/dock, /tp/cmd/loiter
   kaboat2026/               대회 아크뱅크 노드, 원본 사본
 sim/                        런치 파일, WAM-V xacro, Rviz 설정, 월드 (강의 사본)
-tools/                      run_trial.m, plot_run.m, gcs_replay.m, gcs_video.m, export_screens.m
+tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m
 docs/results/               예시 시행 기록·그림
+docs/chat/                  예시 시행의 대화 기록
 docs/gcs/                   GCS 화면
 docs/simulink/              서브시스템 전부와 Stateflow 차트 캡처
 docs/notes/README_ko.md     구간별 상세 한국어 노트
@@ -467,5 +602,6 @@ docs/notes/README_ko.md     구간별 상세 한국어 노트
 
 - 시뮬레이션만 했다. 인지 문턱값은 이 월드의 조명과 부표 모델에 맞춰 정했다.
 - 코스 지점(게이트, WP, 도크, 부표, 경계, 종료 게이트)은 강의 요구조건에서 가져와 `setup.m`에 둔다. 장애물 구간 안에서는 종료 게이트 중심만 목표로 쓴다.
-- 부표 탐색은 접근에 알려진 부표 위치를 쓰고, 카메라는 색 확인에만 쓴다.
+- 부표 탐색은 탐색 구역만 쓰고, 부표 위치는 카메라·라이다 퓨전으로 낸다. `SEARCH_MODE = 0`이면 알려진 위치를 쓴다.
+- LLM은 추력이나 선수각을 내지 않는다. 도킹 목표와 돌 부표만 정한다.
 - 코드 주석, 콘솔 출력, 그림 라벨은 한국어다.

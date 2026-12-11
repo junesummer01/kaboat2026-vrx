@@ -53,7 +53,8 @@ python3 "$P/camera_node.py"  > "$LOG/camera_node.log"  2>&1 &
 python3 "$P/release_node.py" > "$LOG/release_node.log" 2>&1 &
 python3 "$P/viz_node.py"     > "$LOG/viz_node.log"     2>&1 &
 python3 "$P/arc_avoidance.py" > "$LOG/arc_avoidance.log" 2>&1 &
-echo "노드 실행 : cloud_node · camera_node · release_node · viz_node(Rviz2 마커) · arc_avoidance(대회 아크뱅크 회피)"
+python3 "$P/buoy_fusion_node.py" > "$LOG/buoy_fusion.log" 2>&1 &
+echo "노드 실행 : cloud_node · camera_node · release_node · viz_node(Rviz2 마커) · arc_avoidance(대회 아크뱅크 회피) · buoy_fusion(탐색 부표 퓨전)"
 if [ "$OPT" != "norviz" ] && [ "$OPT" != "headless" ]; then
   rviz2 -d "$HERE/sim/tp.rviz" > "$LOG/rviz.log" 2>&1 &
 fi
@@ -62,7 +63,9 @@ cat <<EOF
 
 =====================================================================
  준비 완료.  Windows MATLAB 에서 :
-     cd <이 저장소>;  setup;  open_system('simulink/TP_auto');   → Run
+     cd <이 저장소>;  addpath tools;  run_trial          (캐시 정리 · GCS · 기록까지 자동)
+     또는  clean_cache;  setup;  open_system('simulink/TP_auto');   → Run
+ 대화로 도킹 베이 · 돌 부표 정하기 : 다른 터미널에서  bash chat.sh
  배는 Simulink 가 첫 추력을 낼 때 풀린다.
  끝낼 때 : 이 창에서 Ctrl+C  (또는 다른 창에서 bash stop.sh)
 =====================================================================

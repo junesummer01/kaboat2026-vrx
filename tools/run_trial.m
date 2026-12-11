@@ -9,6 +9,7 @@ root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root, fullfile(root, 'simulink'), fullfile(root, 'tools'));
 setenv('TP_NO_GCS', num2str(~gcs));
 c = onCleanup(@() setenv('TP_NO_GCS', ''));
+clean_cache();          % 남은 빌드 캐시가 버스 정의와 어긋나 시작부터 멈추는 일을 막는다
 load_system(fullfile(root, 'simulink', 'TP_auto.slx'));
 sim('TP_auto', 'StopTime', num2str(T_max));
 S = evalin('base', 'TP_last');

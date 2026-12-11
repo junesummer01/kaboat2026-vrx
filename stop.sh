@@ -3,7 +3,7 @@
 #   bash stop.sh          끄고 남은 것을 보여 준다
 #   bash stop.sh check    끄지 않고 떠 있는 것만 본다
 #   패턴 첫 글자를 [ ] 로 감싼 까닭 — pkill 이 이 셸의 명령줄을 잡지 않게
-PAT='[g]z sim|[v]rx_gz|[v]rx_ros|[r]os_gz_bridge|[p]arameter_bridge|[r]uby .*gz|[m]onitor_sim|[h]aeyang.launch.py|[c]loud_node.py|[c]amera_node.py|[r]elease_node.py|[v]iz_node.py|[a]rc_avoidance.py|[r]viz2'
+PAT='[g]z sim|[v]rx_gz|[v]rx_ros|[r]os_gz_bridge|[p]arameter_bridge|[r]uby .*gz|[m]onitor_sim|[h]aeyang.launch.py|[c]loud_node.py|[c]amera_node.py|[r]elease_node.py|[v]iz_node.py|[a]rc_avoidance.py|[b]uoy_fusion_node.py|[m]ission_chat.py|[r]viz2'
 show() { pgrep -af "$PAT" | grep -v stop.sh | cut -c1-110; }
 if [ "$1" = "check" ]; then show; exit 0; fi
 n0=$(pgrep -f "$PAT" | wc -l)

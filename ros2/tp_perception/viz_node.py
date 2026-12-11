@@ -29,7 +29,7 @@ from percep_common import SENSOR_QOS
 
 STATES = ['Wait', 'Gates', 'WP1Go', 'WP1Hold', 'DockLook', 'DockId', 'DockAlign', 'DockIn', 'DockStay',
           'DockOut', 'SearchGo', 'SearchLook', 'SearchCircle', 'WP2Go', 'WP2Hold', 'Obstacle', 'Goal',
-          'Done', 'DockExit', 'DockVia', 'WP2Via', 'ObsEntry', 'ObsDetour']
+          'Done', 'DockExit', 'DockVia', 'WP2Via', 'ObsEntry', 'ObsDetour', 'ScanGo', 'ScanSpin', 'BuoyGo', 'BuoyOrbit']
 SEGS = ['출발 대기', '1 항로추종', '2 위치유지 WP1', '3 도킹', '4 탐색', '5 위치유지 WP2', '6 장애물회피', '7 종료 게이트']
 MODES = ['정지', '게이트 LOS', '접근', '위치유지', '옆걸음', '부표 선회', '아크뱅크 회피']
 COL = {1: (1, .1, .1), 2: (.1, .8, .2), 3: (.2, .3, 1), 4: (1, .5, 0), 5: (1, .9, .1)}

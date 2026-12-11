@@ -7,7 +7,7 @@ col = @(nm) 1 + find(strcmp(gcs_tags(), nm));
 x = D(:, col('x_n'));  y = D(:, col('y_n'));  sid = D(:, col('sid'));  seg = D(:, col('seg'));
 spd = hypot(D(:, col('u')), D(:, col('v')));
 names = {'Gates', 'WP1Go', 'WP1Hold', 'DockLook', 'DockId', 'DockAlign', 'DockIn', 'DockStay', ...
-         'DockOut', 'SearchGo', 'SearchLook', 'SearchCircle', 'WP2Go', 'WP2Hold', 'Obstacle', 'Goal', 'Done', 'DockExit', 'DockVia', 'WP2Via', 'ObsEntry', 'ObsDetour'};
+         'DockOut', 'SearchGo', 'SearchLook', 'SearchCircle', 'WP2Go', 'WP2Hold', 'Obstacle', 'Goal', 'Done', 'DockExit', 'DockVia', 'WP2Via', 'ObsEntry', 'ObsDetour', 'ScanGo', 'ScanSpin', 'BuoyGo', 'BuoyOrbit'};
 nm = @(s) stname(names, s);
 ch = [1; find(diff(sid) ~= 0) + 1];
 S.trans = cell(numel(ch), 3);

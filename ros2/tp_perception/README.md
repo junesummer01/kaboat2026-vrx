@@ -1,7 +1,7 @@
 # tp_perception — ROS 2 인지 노드
 
 판단·유도·제어는 하지 않는다. "무엇이 어디에 보이는가"만 토픽으로 내고, 결정은 Simulink(Stateflow)가 한다.
-`run_all.sh`가 네 노드를 띄운다. 빌드(colcon)가 필요 없는 단일 파이썬 파일들이다.
+`run_all.sh`가 인지 노드들을 띄우고, 대화창 `mission_chat.py`는 `chat.sh`로 따로 띄운다. 빌드(colcon)가 필요 없는 단일 파이썬 파일들이다.
 
 | 노드 | 입력 | 출력 | 내용 |
 |---|---|---|---|
@@ -9,6 +9,8 @@
 | `camera_node.py` | 전방 카메라, camera_info | `/tp/gate`, `/tp/search` (Vector3), `/tp/placard` (Twist), `/tp/camera_debug` (Image) | 적·녹 게이트 쌍의 중심 방위, 탐색 부표의 색, 도크 표식 셋의 색·모양 (최근 40 장 다수결) |
 | `viz_node.py` | 오도메트리, `/tp/mission/*`, `/tp/obstacle`, `setup.m` | TF `world → wamv/wamv/base_link`, `/tp/viz` (MarkerArray) | Rviz2 에 코스 · 미션 상태 · 목표점 · 선수각 명령 · 고른 베이 · 항적 표시 (보기 전용) |
 | `release_node.py` | 추진기 토픽 | — | Simulink가 처음 추력을 낼 때 `/vrx/release`를 한 번 부름 |
+| `buoy_fusion_node.py` | 카메라, `/tp/points_filtered`, 오도메트리, `setup.m` | `/tp/buoy/red` · `green` · `yellow` (Vector3) | 카메라 색 방위와 라이다 2D 덩어리를 짝지어 탐색 부표 위치를 냄. 탐색 구역(`SEARCH_AREA`) 밖은 버림 |
+| `mission_chat.py` | `/tp/mission/state`, `/tp/placard`, `/tp/buoy/*`, 사용자 입력 | `/tp/cmd/dock`, `/tp/cmd/loiter` (Vector3, 0.5 s마다 다시 보냄) | LLM(`claude -p`)과 대화해 도킹 베이·돌 부표를 정함. 확인을 받은 뒤에만 보냄 |
 
 ## 토픽 약속
 
@@ -18,6 +20,9 @@
 | `/tp/search` | 색 번호 (0 없음 · 1 빨강 · 2 초록 · 5 노랑) | 상대방위 [deg] | 면적 [px] |
 | `/tp/obstacle` | 1 = 앞쪽에 점 있음 | 최근접 거리 [m] | 그 방위 [deg] |
 | `/tp/placard` | linear = 서·가운데·동 베이 표식의 색 번호 | angular = 같은 차례의 모양 (1 삼각 · 2 원 · 3 네모) | 0 = 아직 모름 |
+| `/tp/buoy/<색>` | 북 [m] | 동 [m] | 짝지은 횟수 (`x = y = 0` = 아직 못 찾음) |
+| `/tp/cmd/dock` | 베이 1 서 · 2 가운데 · 3 동 (0 = 표식으로) | 표식 색 번호 | 표식 모양 번호 |
+| `/tp/cmd/loiter` | 돌 부표 비트 (1 빨강 · 2 초록 · 4 노랑) | 시계방향 비트 | 1 = 유효 |
 
 색 번호는 `setup.m`의 `DOCK_TARGET_COLOR`와 같은 약속이다 (1 빨강 · 2 초록 · 3 파랑 · 4 주황 · 5 노랑).
 
