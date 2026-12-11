@@ -211,7 +211,7 @@ WSL (once):
 ```bash
 # ROS 2 Humble, Gazebo Garden and VRX: build osrf/vrx (humble branch) in ~/vrx_ws
 sudo apt install ros-humble-cv-bridge ros-humble-sensor-msgs-py ros-humble-xacro python3-opencv python3-numpy
-git clone https://github.com/junesummer01/KABOAT2026-VRX.git   # e.g. under /mnt/c/Users/<you>/
+git clone https://github.com/junesummer01/kaboat2026-vrx.git KABOAT2026-VRX   # e.g. under /mnt/c/Users/<you>/
 ```
 If VRX is elsewhere: `VRX_WS=/path/to/vrx_ws bash run_all.sh`.
 
@@ -498,7 +498,7 @@ WSL (한 번):
 ```bash
 # ROS 2 Humble, Gazebo Garden, VRX: osrf/vrx(humble 브랜치)를 ~/vrx_ws 에 빌드
 sudo apt install ros-humble-cv-bridge ros-humble-sensor-msgs-py ros-humble-xacro python3-opencv python3-numpy
-git clone https://github.com/junesummer01/KABOAT2026-VRX.git   # 예: /mnt/c/Users/<사용자>/ 아래
+git clone https://github.com/junesummer01/kaboat2026-vrx.git KABOAT2026-VRX   # 예: /mnt/c/Users/<사용자>/ 아래
 ```
 VRX가 다른 자리에 있으면 `VRX_WS=/경로/vrx_ws bash run_all.sh`.
 
