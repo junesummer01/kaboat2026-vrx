@@ -1,0 +1,13 @@
+t_s,state,segment
+0.00,Wait,0
+3.05,Gates,1
+33.75,WP1Go,2
+37.60,WP1Hold,2
+50.85,DockVia,3
+53.75,DockLook,3
+93.80,DockId,3
+97.85,DockAlign,3
+157.85,DockIn,3
+217.85,DockStay,3
+222.85,DockOut,3
+262.85,DockExit,3

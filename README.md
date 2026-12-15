@@ -19,6 +19,8 @@ In the same chat, a **VLM reads the dock placards** from one camera frame at the
 - Buoy search without known buoy positions: camera color blobs matched with lidar clusters give each buoy's position
 - Mission commands by chat: an LLM turns the operator's words into the dock bay and the buoys to circle (with direction); the boat waits up to 60 s for a command and otherwise uses the defaults in `setup.m`
 - Placard reading with a VLM (`chat.sh --vision`): the VLM reads what placards are where in the frame, and the bay is assigned from the boat pose. 100 % placard accuracy and no wrong bay in a 32-photo test against OpenCV
+- Voice commands (`voice.sh`): start, stop, resume and goal changes by voice with local Whisper; unclear speech is dropped and every command except stop needs a spoken "yes"
+- Buoy circling by a learned policy (PPO, `ORBIT_CTRL = 1`): trained on a 3-DOF WAM-V model with randomized dynamics and run inside Simulink as a small network; in Gazebo it circles a buoy in 24 s against 50 s for the vector-field controller, without buoy contact
 - Goal-only obstacle avoidance using our KABOAT2026 arc-bank planner (unmodified copy) with virtual geofence points
 - Three-thruster allocation (2 stern + 1 bow) for sideways docking
 - GCS with a satellite map and four live control plots with running RMS
@@ -96,7 +98,7 @@ flowchart LR
 | `Navigation` | Simulink | GPS → North/East [m], odometry → ψ, u, v (ENU → NED) |
 | `Perception` | Simulink | Subscribes to the perception and command topics; marks a perception topic stale after 0.6 s, keeps the last buoy positions and commands |
 | `Mission` | Simulink | **One Stateflow chart, 27 states**; bay selection (`pick_bay`) and buoy selection (`next_buoy`, `skipm`) are chart functions |
-| `Guidance` | Simulink | LOS (gates), approach, station keeping, sideways docking, loiter vector field (buoys), arc-command following + geofence guard (obstacles) |
+| `Guidance` | Simulink | LOS (gates), approach, station keeping, sideways docking, learned policy or vector field (buoys), arc-command following + geofence guard (obstacles) |
 | `Control` | Simulink | Heading PD, surge PI, sway PI (structure from our KABOAT2026 model) |
 | `Allocation` | Simulink | Heading-priority allocation of surge force, sway force and yaw moment to the three thrusters |
 | GCS | MATLAB | Satellite map + live plots with RMS (`gcs_auto.m`) |
@@ -110,7 +112,7 @@ flowchart LR
 | 1 | Gate channel (6 red/green pairs) | LOS along the line through the gate centers (look-ahead 5 m, 1.3 m/s). The camera gate bearing is blended in at 30 % and ignored if it disagrees with the map by more than 15°. Switches to the next gate after passing its North coordinate. |
 | 2, 5 | Station keeping (WP1, WP2) | Stops 3 m off the buoy, so the buoy does not end up between the hulls. A position loop feeds the surge and sway PI loops while the heading is held. Done after 6 s within 1.5 m at ≤ 0.15 m/s. |
 | 3 | Sideways docking | Reads the three placards from a look point about 16 m away. The target is the chat command — a bay number, or a placard color + shape that `pick_bay` matches to a bay — or, if no command arrives within `CMD_WAIT` (60 s), the placard in `setup.m`. 5.5 m in front of that bay the boat turns to heading West and slides sideways (starboard) into the bay with the bow thruster, holding heading and limiting surge to ±0.15 m/s. Holds 5 s, slides out, leaves to the West. |
-| 4 | Buoy search | Goes to a scan point in the search area and turns in place while `buoy_fusion_node` locates the red, green and yellow buoys (a second scan point is used if one is missing). Then it visits the commanded buoys, nearest first, and circles each at 5 m radius with a vector field around the live fused position, in the commanded direction (default: red and green clockwise, yellow counter-clockwise). Next buoy after 2π + 0.35 rad. |
+| 4 | Buoy search | Goes to a scan point in the search area and turns in place while `buoy_fusion_node` locates the red, green and yellow buoys (a second scan point is used if one is missing). Then it visits the commanded buoys, nearest first, and circles each at 5 m radius around the live fused position with the learned policy (or the vector field, `ORBIT_CTRL = 0`), in the commanded direction (default: red and green clockwise, yellow counter-clockwise). Next buoy after 2π + 0.35 rad, once the way to the next target clears the buoy by 4 m (see [Buoy circling with a learned policy](#buoy-circling-with-a-learned-policy-rl)). |
 | 6 | Obstacle field | Goal-only arc-bank avoidance, below. |
 | 7 | Exit gate | Gate center, then a point 6 m beyond; stop. |
 
@@ -218,6 +220,96 @@ Photos were taken in four placard layouts × eight boat positions = 32 positions
 
 Limits: one simulated world with clean colors; 32 positions; the boat pose is needed; the VLM needs a network connection.
 
+### Voice commands
+
+`bash voice.sh` lets the operator start, stop, resume and change goals by voice. Speech recognition is local Whisper ([faster-whisper](https://github.com/SYSTRAN/faster-whisper) `small`, CPU, about 1 s per sentence), and a fixed Korean grammar turns the text into a command ([`voice_grammar.py`](ros2/tp_perception/voice_grammar.py)). No network, API key or Claude usage.
+
+| Said (examples) | Command | Confirmation |
+|---|---|---|
+| 정지, 멈춰, 그만, 스톱 | stop: hold position and heading where the boat is, mission clock paused | **none, immediate** |
+| 출발해, 시작 | start (with `START_MODE = 1`) | "네" within 10 s |
+| 다시 가, 계속 가, 재개 | resume | "네" within 10 s |
+| 2번 베이, 가운데 베이로, 파란 네모 베이로 도킹 | dock bay or placard | "네" within 10 s |
+| 부표 세 개 다 돌아, 노랑 빼고 다 돌아, 빨강 초록만 시계방향 | buoys to circle and direction | "네" within 10 s |
+
+**Safe behaviour when recognition fails.** Whatever is not clearly a command is dropped with "다시 말해 주세요" (say again), and the boat keeps doing what it was doing:
+- low Whisper confidence (mean log-probability < −0.8, or < −1.2 for stop) or high no-speech probability (> 0.6);
+- the same phrase repeated (Whisper's hallucination in noise, e.g. "2번 베이, 2번 베이, …"); "정지, 정지!" is still accepted;
+- more than 20 characters (commands are short; this drops ordinary talk);
+- words outside the grammar, a negation ("멈추지 마"), or unknown colors.
+
+Only stop acts at once, because a wrong stop only makes the boat hold position. Everything that moves the boat or changes a goal needs a spoken "네" (yes). Simulink gets the commands on `/tp/cmd/run` (x: 1 go/resume, 2 halt), `/tp/cmd/dock`, `/tp/cmd/loiter`: during a halt a block overrides the chart output to position hold, and the chart clock stops.
+
+#### Keyboard vs. Whisper, with and without the safety rules
+
+No microphone was available, so the test speech is synthetic: 32 sentences × 5 voices (Windows "Heami" at two speeds and three edge-tts voices) × 3 noise levels (clean, boat noise at SNR 10 dB and 3 dB), 6 noise-only clips, and 30 real Korean speakers from [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0) as non-commands. The expected answer for every sentence was written by hand ([`cases.json`](docs/voice_compare/cases.json)). *Keyboard* gives the exact text to the same grammar (no recognition errors). Rules v1 = confidence thresholds, set before the test; v2 = v1 + repetition and length rules, added **after** seeing this test. Full tables: [`docs/voice_compare/summary.md`](docs/voice_compare/summary.md) ([`eval_voice.py`](ros2/tp_perception/eval_voice.py), [`make_voice_set.py`](tools/make_voice_set.py)).
+
+| Method | Commands correct | **Wrong command** | Non-commands ignored | **Non-command accepted** | Time |
+|---|---|---|---|---|---|
+| Keyboard (no speech), v2 | 24/25 (96 %) | 0 | 43/43 (100 %) | 0 | – |
+| Whisper base, v2 | 282/375 (75 %) | 10 | 141/141 (100 %) | 0 | 0.34 s |
+| Whisper small, no safety rules | 304/375 (81 %) | **17** | 133/141 (94 %) | **8** | 1.07 s |
+| Whisper small, v1 | 298/375 (79 %) | 17 | 139/141 (99 %) | 2 | 1.07 s |
+| **Whisper small, v2** (used) | 297/375 (79 %) | **4** | 141/141 (100 %) | **0** | 1.07 s |
+| Whisper small without the command-word hint, v2 | 211/375 (56 %) | 6 | 141/141 (100 %) | 0 | 0.83 s |
+
+By noise (small, v2): clean 88 %, SNR 10 dB 78 %, SNR 3 dB 72 %. By voice: edge-tts 88–92 %, Heami 61–65 %.
+
+**Held-out check.** Because v2 was tuned on the table above, 24 new sentences were written afterwards and scored without changing any rule ([`heldout/summary.md`](docs/voice_compare/heldout/summary.md)): small v2 got 224/285 commands right (79 %) with 4 wrong commands, but accepted 25 of 111 non-commands (77 % ignored). Most were "저기 노란 부표 보인다" (→ circle yellow) and "출발선은 어디야?" (→ start); the keyboard made the same two mistakes, so they are grammar limits, not recognition errors. All of them still needed a "네" before anything happened. Two were immediate stops (a hallucinated "출발, 정지, 멈춰, 다시 가"); a wrong stop only holds the boat.
+
+**Full run by voice** (`START_MODE = 1`; [voice log](docs/voice_compare/live/voice_console.txt), [track](docs/results/run_20261212_011728_track.png)): the clips in [`demo_play.txt`](docs/voice_compare/demo_play.txt) were played into the node. "출발해" + "네" started the boat at 5.9 s; "배 멈춰" at WP1Go held it; a noise clip (heard as "2번 베이" × 45) was dropped as a repetition; "다시 가" + "그래, 보내" resumed; "오늘 바람 많이 부네" was ignored; "가운데 베이로 대" was asked back, but the following "응" was heard with low confidence (−1.07) and dropped, so the dock goal was **not** changed and the boat used the default bay 3 after `CMD_WAIT`. "부표 3개 다 돌아" + "네" set the buoys. All seven segments were finished in 570 s (564 s mission time including the halt).
+
+Limits: synthetic voices and noise, not a real microphone (the `--mic` path is written but untested); one speaker per clip; a fixed grammar.
+
+### Buoy circling with a learned policy (RL)
+
+Segment 4's one-turn circling (`BuoyOrbit`, guidance mode 5) can be flown by a policy trained with reinforcement learning instead of the vector-field guidance. `ORBIT_CTRL = 1` in `setup.m` (default) uses the policy, `0` the vector field.
+
+**What the policy does.** Every 0.2 s it reads 9 numbers (radius error, heading relative to the tangent, u, v, r, its previous action) and gives three: a heading offset from the tangent (±80°), a surge command (0.3–1.8 m/s) and a sway command (±0.5 m/s). Everything below is unchanged: the same heading PD, surge and sway PI loops and the three-thruster allocation. The policy is a 9-64-64-3 tanh network; its 4995 weights are in [`simulink/orbit_policy.mat`](simulink/orbit_policy.mat), and the MATLAB Function `OrbitPol` in the Guidance subsystem computes it, so no Python runs in the control loop. If the boat is closer than 2.8 m or farther than 18 m from the buoy, or the output is not finite, the block hands the orbit back to the vector field for the rest of that buoy (this never happened in the Gazebo runs). The policy mirrors itself for clockwise and counter-clockwise turns.
+
+**Training** ([`rl/`](rl/)). The boat model is the WAM-V's 3-DOF equations with the VRX xacro values (mass, inertia, linear and quadratic damping) and copies of our Simulink inner loops and thrust allocation; the closed loop with the vector field reproduces the Gazebo logs (41–44 s per turn, mean radius 6.7 m). Each episode changes the boat: mass and inertia ×0.8–1.6, damping ×0.7–1.3, thrust ×0.85–1.1, delay 0–0.1 s, current 0–0.15 m/s, buoy-position error 0–0.7 m drifting during the turn, measurement noise; it starts either running in at 1 m/s or almost stopped, as in the logs. Reward = angle gained − radius error² − action change², +10 for the full turn, −30 for contact. PPO ([Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)), 3 seeds × 3 M steps, about 10 min each on CPU.
+
+v1 had only the contact penalty and came too close (contact on 0.4–1.8 % of the test boats). v2 adds a penalty inside 3.8 m and ends the episode inside 3.0 m; **v2 was written after seeing v1's test results**. The exported policy is v2 seed 2.
+
+![learning curves](docs/rl_compare/curve.png)
+
+*Left: training reward (v2). Then, every 100 k steps on 64 fixed boats: time per turn, steady radius error, closest distance. Dashed lines: v1 and the classical controller.*
+
+**Comparison on the model** ([`summary.md`](docs/rl_compare/summary.md)): 500 test boats not used in training or tuning. "Classical re-tuned" is the vector field with gain and speed chosen by a grid search on 100 other boats, to compare against a tuned classical controller, not only our original gains.
+
+| Method | Done | Contact | Time per turn (mean · 95 %) | Mean radius | Closest distance (worst · mean) | Steady radius error RMS |
+|---|---|---|---|---|---|---|
+| Classical, as in Simulink (K_LOI 0.6, U 1.2) | 100 % | 0 % | 42.7 · 47.5 s | 6.74 m | 2.54 · 4.20 m | 1.53 m |
+| Classical re-tuned (K_LOI 2.0, U 1.8) | 99.6 % | 0.4 % | 33.7 · 39.9 s | 6.23 m | 2.49 · 3.76 m | 1.08 m |
+| RL v1, 3 seeds | 98.2–99.6 % | 0.4–1.8 % | 18.8–19.4 s | 5.5–5.6 m | 2.48 · 3.2–3.5 m | 0.92–1.16 m |
+| **RL v2, 3 seeds** | **100 %** | **0 %** | **19.9–20.3 s** | 5.7–5.8 m | 2.84–3.10 · 3.7–3.8 m | **0.70–0.78 m** |
+
+Target radius 5 m; contact = within 2.5 m of the buoy; the steady error is measured over the last 3/4 of the turn against the true buoy.
+
+**Comparison in Gazebo** ([`gazebo.md`](docs/rl_compare/gazebo.md)): full missions with the same chat command ("3번 베이로 도킹하고 부표는 셋 다 규정대로 돌아"), scored against the true buoys.
+
+| Method | Turns | One turn, right direction | Time per turn | Mean radius | Closest | Steady radius error RMS |
+|---|---|---|---|---|---|---|
+| Classical (vector field) | 6 (2 runs) | 6/6 | 49.6 s | 7.04 m | 4.26 m | 1.67 m |
+| Learned policy (PPO v2) | 9 (3 runs) | 9/9 | 23.7 s | 5.62 m | 3.94 m | 0.74 m |
+
+**Leaving the buoy.** The first policy runs showed a problem that the turn alone does not: the boat left the last (red) buoy fast and close, at about 4 m, and its turn toward WP2 swept it onto the buoy (2 of 3 runs stuck there). The classical controller had passed the same buoy at only 2.5 m. The chart now ends the orbit only when the straight line to the next target clears the buoy by `ORBIT_CLR` = 4 m and the bow points within 60° of it (otherwise after one more turn at most). This applies to both controllers; the turns above with more than 360° (e.g. 596°) are this rule.
+
+| Run | Orbit | Exit rule | Result | Mission time |
+|---|---|---|---|---|
+| [run_20261214_212906](docs/results/run_20261214_212906_track.png) | classical | old | finished | 493.0 s |
+| [run_20261214_223804](docs/results/run_20261214_223804_track.png) | classical | new | finished | 492.2 s |
+| [run_20261214_172103](docs/results/run_20261214_172103_track.png) | RL | old | finished (110 s stuck at the obstacle entry) | 565.5 s |
+| [run_20261214_175625](docs/results/run_20261214_175625_track.png) | RL | old | **stuck on the red buoy** after its turn | – |
+| [run_20261214_214819](docs/results/run_20261214_214819_track.png) | RL | old | **stuck on the red buoy**; docking also failed (see below) | – |
+| [run_20261214_222506](docs/results/run_20261214_222506_track.png) | RL | new | finished | **447.2 s** |
+| [run_20261214_225154](docs/results/run_20261214_225154_track.png) | RL | new | finished | **449.7 s** |
+| [run_20261214_231047](docs/results/run_20261214_231047_track.png) | RL | new | not finished: the pose stopped updating at the dock at 98 s | – |
+
+In the last run (and in docking of run_20261214_214819) position, heading and speed stay exactly constant from the dock alignment on, so the simulator's pose stopped, before any orbit; the policy is not active there. We have not found the cause. Heading RMS (D4) of the finished new-rule runs: RL 8.6° and 7.7°, classical 7.2°.
+
+Limits: the model has no waves or wind (neither has this world); 3 RL runs with the new exit rule; v2's safety term and the exit rule were both added after seeing failures.
+
 ### Obstacle field: goal-only arc-bank avoidance
 
 After the entry gate, Simulink gives the arc-bank node one point: the exit-gate center (`OBS_GOAL`). The node uses only that point and the lidar cloud; it plans nothing ahead. It returns a speed and an absolute heading, and Simulink tracks them.
@@ -316,6 +408,25 @@ bash tools/collect_placards.sh                    # 4 layouts × 8 positions →
 python3 ros2/tp_perception/eval_vision.py ~/capstone_ws/tp_auto/vlm_frames   # reuses docs/vlm_compare/log_*.jsonl if present
 ```
 
+Voice (WSL):
+```bash
+bash tools/setup_voice.sh                 # once: venv ~/capstone_ws/voice_venv, faster-whisper, Whisper models
+bash voice.sh --text                      # type sentences through the same grammar and confirmation
+bash voice.sh --play docs/voice_compare/demo_play.txt   # play the demo clips (MATLAB: START_MODE = 1; run_trial)
+bash voice.sh --mic                       # microphone through WSLg PulseAudio (untested)
+~/capstone_ws/voice_venv/bin/python tools/make_voice_set.py ~/capstone_ws/voice_data/set   # test speech
+python3 ros2/tp_perception/eval_voice.py ~/capstone_ws/voice_data/set   # reuses docs/voice_compare/stt_*.jsonl
+```
+
+Buoy-circling RL (WSL; not needed to run the mission):
+```bash
+bash tools/setup_rl.sh                                   # once: venv ~/capstone_ws/rl_venv, torch (CPU), stable-baselines3
+~/capstone_ws/rl_venv/bin/python rl/train.py --seed 2 --steps 3000000 --envs 8   # -> rl/runs/seed2 (--v1: no safety term)
+~/capstone_ws/rl_venv/bin/python rl/eval_rl.py           # 500 test boats -> docs/rl_compare/summary.md, curve.png
+~/capstone_ws/rl_venv/bin/python rl/export_policy.py rl/runs/seed2/model.zip   # -> simulink/orbit_policy.mat
+python3 rl/orbit_logs.py <classical .mat ...> -- <RL .mat ...>   # Gazebo logs -> docs/rl_compare/gazebo.md
+```
+
 Each run writes to `logs/`:
 - `run_<time>.mat`: all signals
 - `run_<time>_transitions.csv`: Stateflow state changes
@@ -329,6 +440,8 @@ All mission constants are in [`setup.m`](setup.m): course points, speeds, gains,
 |---|---|---|
 | Target placard when no chat command | `DOCK_TARGET_COLOR` (1 red, 2 green, 3 blue, 4 orange, 5 yellow), `DOCK_TARGET_SHAPE` (1 triangle, 2 circle, 3 square) | red triangle |
 | Chat commands | `CMD_MODE` (0 = ignore waiting, 1 = wait), `CMD_WAIT` [s] | 1, 60 |
+| Start by voice | `START_MODE` (0 = start after `T_wait`, 1 = wait for "출발") | 0 |
+| Buoy circling | `ORBIT_CTRL` (1 = learned policy, 0 = vector field), `ORBIT_CLR` (clearance to leave a buoy) | 1, 4.0 m |
 | Buoy search | `SEARCH_MODE` (0 = known positions `SEARCH_NEC`, 1 = fusion), `SEARCH_AREA`, `SEARCH_SCAN`, `SEARCH_SPIN` | 1 (fusion) |
 | Speeds | `U_CRUISE`, `U_GATE`, `U_OBS`, `U_APPR`, `U_LOITER` | 1.7, 1.3, 0.9, 0.6, 1.2 m/s |
 | Obstacle supervisor | `OBS_DETOUR` | 0 (goal only) |
@@ -357,12 +470,14 @@ All mission constants are in [`setup.m`](setup.m): course points, speeds, gains,
 ```
 run_all.sh / stop.sh        WSL: start / stop world, boat, perception nodes, Rviz2
 chat.sh                     WSL: chat window for dock / loiter commands
+voice.sh                    WSL: voice commands (start, stop, resume, goals)
 setup.m                     All constants: course points, speeds, gains, ROS domain
 simulink/
   build_tp_auto.m           Builds TP_auto.slx from scratch
   TP_auto.slx               The autonomy model (one Stateflow chart)
   tp_auto_init.m / _stop.m  InitFcn (domain, topic check, RTF pacing, GCS) / StopFcn (thrust 0, log, summary)
   gcs_auto.m                GCS: satellite map + 4 live plots with RMS
+  orbit_policy.mat          Learned buoy-circling policy (weights for the OrbitPol block)
   tp_summary.m, gcs_tags.m  Run summary / log column order
 ros2/tp_perception/         Perception nodes (single Python files)
   arc_avoidance.py          Adapter: topic mapping, virtual fence points, /tp/vfh relay
@@ -372,14 +487,24 @@ ros2/tp_perception/         Perception nodes (single Python files)
   eval_chat.py              LLM vs keyword-parser comparison
   grab_frames.py            Moves the boat and saves placard photos
   eval_vision.py            VLM vs OpenCV placard comparison
+  voice_cmd.py              Voice node → /tp/cmd/run, /tp/cmd/dock, /tp/cmd/loiter (mic / play / text)
+  stt_worker.py             Whisper worker (runs in the voice venv)
+  voice_grammar.py          Fixed Korean grammar and the safety rules
+  eval_voice.py             Keyboard vs Whisper comparison
   kaboat2026/               Competition arc-bank node, unmodified copy
 sim/                        Launch file, WAM-V xacros, Rviz config, world (course copy)
 tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m,
-                            placard_world.py, collect_placards.sh (placard photos for the VLM test)
+                            placard_world.py, collect_placards.sh (placard photos for the VLM test),
+                            setup_voice.sh, make_voice_set.py (voice venv, test speech)
+                            setup_rl.sh (RL venv)
+rl/                         Buoy-circling RL: orbit_env.py (boat model, Gym env), train.py (PPO), eval_rl.py,
+                            export_policy.py, orbit_logs.py; runs/ (v2) and runs_v1/: models, learning curves
 docs/results/               Example run logs and figures
 docs/chat/                  Chat transcripts of the example runs
 docs/llm_compare/           LLM vs keyword parser: sentences, prompt–output log, table
 docs/vlm_compare/           VLM vs OpenCV: photos, prompt–output logs, table, frame from the full run
+docs/voice_compare/         Keyboard vs Whisper: sentences, recognition logs, tables, held-out set, demo clips, voice log of the full run
+docs/rl_compare/            RL vs classical: learning curves, model test (500 boats), Gazebo orbits
 docs/gcs/                   GCS screenshots
 docs/simulink/              Screenshots of every subsystem and the Stateflow chart
 docs/notes/README_ko.md     Korean notes with segment-by-segment details
@@ -442,6 +567,8 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 - 부표 위치를 모르고 찾는 탐색: 카메라 색 덩어리와 라이다 덩어리를 짝지어 부표마다 위치를 냄
 - 대화로 임무 명령: LLM이 운용자의 말을 도킹 베이와 돌 부표(방향 포함)로 바꿈. 배는 명령을 최대 60 s 기다리고, 없으면 `setup.m` 기본값대로 감
 - VLM 표식 읽기(`chat.sh --vision`): VLM은 사진에서 어떤 표식이 어디 있는지만 읽고, 베이는 배 자세로 배정. 사진 32자리 시험에서 OpenCV 대비 표식 정확도 100 %, 잘못 고른 베이 0
+- 음성 명령(`voice.sh`): 로컬 Whisper로 출발·정지·재개·목표 변경. 불확실한 말은 버리고, 정지 말고는 모두 "네"를 들어야 실행
+- 부표 선회를 학습 정책으로 (PPO, `ORBIT_CTRL = 1`): 동역학을 흔든 WAM-V 3 자유도 모델에서 학습하고, 작은 신경망으로 Simulink 안에서 돈다. Gazebo 에서 한 부표를 24 s 에 돈다 (벡터장 고전 제어 50 s), 부표 접촉 없음
 - KABOAT2026 대회 아크뱅크 계획기(원본 사본)와 가상 경계 점으로 최종점만 주는 장애물 회피
 - 옆걸음 도킹을 위한 3 추진기 배분 (선미 2 + 선수 1)
 - 위성지도와 RMS가 붙은 실시간 제어 플롯 넷의 GCS
@@ -465,7 +592,7 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 | `Navigation` | Simulink | GPS → 북·동 [m], 오도메트리 → ψ, u, v (ENU → NED) |
 | `Perception` | Simulink | 인지·명령 토픽 구독. 인지 토픽은 0.6 s 넘게 끊기면 "못 봄", 부표 위치와 명령은 마지막 값 유지 |
 | `Mission` | Simulink | **Stateflow 차트 하나, 27 상태**. 베이 선택(`pick_bay`), 부표 선택(`next_buoy`, `skipm`)은 차트 함수 |
-| `Guidance` | Simulink | LOS(게이트), 접근, 위치유지, 옆걸음 도킹, 선회 벡터장(부표), 아크 지령 추종 + 경계 가드(장애물) |
+| `Guidance` | Simulink | LOS(게이트), 접근, 위치유지, 옆걸음 도킹, 학습 정책 또는 벡터장 선회(부표), 아크 지령 추종 + 경계 가드(장애물) |
 | `Control` | Simulink | 선수각 PD, 전후속도 PI, 횡속도 PI (KABOAT2026 모델 구조) |
 | `Allocation` | Simulink | 전후력·횡력·선회 모멘트를 선수각 우선으로 추진기 셋에 배분 |
 | GCS | MATLAB | 위성지도 + RMS가 붙은 실시간 플롯 (`gcs_auto.m`) |
@@ -479,7 +606,7 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 | 1 | 항로 게이트 (적·녹 6쌍) | 게이트 중심을 잇는 직선을 LOS로 따라감(앞보기 5 m, 1.3 m/s). 카메라 게이트 방위를 30 % 섞고, 지도와 15° 넘게 어긋나면 버림. 게이트의 북 좌표를 지나면 다음 게이트 |
 | 2, 5 | 위치유지 (WP1, WP2) | 부표에서 3 m 떨어진 자리에 섬(부표가 쌍동선 사이에 끼지 않게). 위치 고리가 전후·횡 속도 PI에 지령을 주고 선수각은 유지. 1.5 m 안에서 0.15 m/s 이하로 6 s 머물면 다음 구간 |
 | 3 | 옆걸음 도킹 | 약 16 m 떨어진 관측 지점에서 표식 셋을 읽음. 목표는 대화 명령(베이 번호, 또는 `pick_bay`가 베이로 바꾸는 표식 색·모양)이고, `CMD_WAIT`(60 s) 안에 명령이 없으면 `setup.m`의 지정 표식. 그 베이 앞 5.5 m에서 서향으로 선 뒤 선수 추진기로 우현 옆걸음해 들어감(선수각 유지, 전후 ±0.15 m/s 제한). 5 s 정지 후 옆걸음으로 나와 서쪽으로 빠짐 |
-| 4 | 부표 탐색 | 탐색 구역의 관측 지점에서 제자리로 돌며 `buoy_fusion_node`가 빨강·초록·노랑 부표 위치를 찾음(못 찾은 색이 있으면 둘째 관측 지점). 명령받은 부표를 가까운 것부터 찾아가 퓨전 위치를 중심으로 반경 5 m 벡터장 선회, 방향은 명령대로(기본: 빨강·초록 시계, 노랑 반시계). 2π + 0.35 rad 돌면 다음 부표 |
+| 4 | 부표 탐색 | 탐색 구역의 관측 지점에서 제자리로 돌며 `buoy_fusion_node`가 빨강·초록·노랑 부표 위치를 찾음(못 찾은 색이 있으면 둘째 관측 지점). 명령받은 부표를 가까운 것부터 찾아가 퓨전 위치를 중심으로 반경 5 m 선회(학습 정책, `ORBIT_CTRL = 0` 이면 벡터장), 방향은 명령대로(기본: 빨강·초록 시계, 노랑 반시계). 2π + 0.35 rad 를 돌고 다음 목표로 가는 길이 부표를 4 m 이상 비켜 가면 다음 부표 |
 | 6 | 장애물 구간 | 최종점만 주는 아크뱅크 회피 (아래) |
 | 7 | 종료 게이트 | 게이트 중심, 그다음 6 m 너머 점에서 정지 |
 
@@ -579,6 +706,96 @@ GCS 없이 돌릴 때: `S = run_trial(900, 0); plot_run;`
 
 한계: 색이 깨끗한 시뮬레이션 월드 하나, 32자리, 배 자세가 필요, VLM은 네트워크가 필요.
 
+#### 음성 명령
+
+`bash voice.sh`로 출발·정지·재개·목표 변경을 말로 한다. 음성 인식은 로컬 Whisper([faster-whisper](https://github.com/SYSTRAN/faster-whisper) `small`, CPU, 한 문장 약 1 s)이고, 글자를 명령으로 바꾸는 것은 고정 한국어 문법이다([`voice_grammar.py`](ros2/tp_perception/voice_grammar.py)). 네트워크·API 키·Claude 사용량을 쓰지 않는다.
+
+| 말 (예) | 명령 | 확인 |
+|---|---|---|
+| 정지, 멈춰, 그만, 스톱 | 정지: 그 자리 위치·선수각 유지, 임무 시계 멈춤 | **없음, 바로** |
+| 출발해, 시작 | 출발 (`START_MODE = 1`일 때) | 10 s 안에 "네" |
+| 다시 가, 계속 가, 재개 | 재개 | 10 s 안에 "네" |
+| 2번 베이, 가운데 베이로, 파란 네모 베이로 도킹 | 도킹 베이 또는 표식 | 10 s 안에 "네" |
+| 부표 세 개 다 돌아, 노랑 빼고 다 돌아, 빨강 초록만 시계방향 | 돌 부표와 방향 | 10 s 안에 "네" |
+
+**인식 실패 때 안전 동작.** 명령이 확실하지 않으면 "다시 말해 주세요"라고 하고 버린다. 배는 하던 일을 계속한다.
+- Whisper 확신이 낮음(평균 로그확률 −0.8 미만, 정지는 −1.2 미만) 또는 말 없음 확률이 높음(0.6 초과)
+- 같은 구절 반복(잡음에서 Whisper가 지어내는 "2번 베이, 2번 베이, …"). "정지, 정지!"는 받는다
+- 20자 초과(명령은 짧다. 일상 대화를 거름)
+- 문법에 없는 말, 부정("멈추지 마"), 없는 색
+
+정지만 바로 실행한다. 잘못 알아들어도 결과가 "그 자리에 멈춤"이라 안전하기 때문이다. 배를 움직이거나 목표를 바꾸는 것은 모두 "네"를 들어야 실행한다. Simulink는 `/tp/cmd/run`(x: 1 출발·재개, 2 정지), `/tp/cmd/dock`, `/tp/cmd/loiter`로 받는다. 정지 중에는 블록 하나가 차트 출력을 위치유지로 덮어쓰고, 차트 시계를 멈춘다.
+
+##### 키보드 vs Whisper, 안전 규칙 있음·없음
+
+마이크가 없어 시험 음성은 합성했다: 문장 32개 × 목소리 5(Windows "Heami" 두 빠르기 + edge-tts 셋) × 잡음 3(없음, 배 잡음 SNR 10 dB·3 dB), 잡음만 6개, 명령이 아닌 실제 사람 말로 [FLEURS](https://huggingface.co/datasets/google/fleurs) 한국어 30개(CC BY 4.0). 문장마다 정답은 사람이 적었다([`cases.json`](docs/voice_compare/cases.json)). *키보드*는 정확한 글자를 같은 문법에 넣은 것(인식 오류 없음). 규칙 v1 = 시험 전에 정한 확신도 문턱, v2 = v1 + 반복·길이 규칙으로 이 시험을 **본 뒤** 더했다. 전체 표: [`docs/voice_compare/summary.md`](docs/voice_compare/summary.md) ([`eval_voice.py`](ros2/tp_perception/eval_voice.py), [`make_voice_set.py`](tools/make_voice_set.py)).
+
+| 방식 | 명령 정답 | **잘못된 명령** | 명령 아닌 말 무시 | **명령 아닌 말을 받음** | 시간 |
+|---|---|---|---|---|---|
+| 키보드 (음성 없음), v2 | 24/25 (96 %) | 0 | 43/43 (100 %) | 0 | – |
+| Whisper base, v2 | 282/375 (75 %) | 10 | 141/141 (100 %) | 0 | 0.34 s |
+| Whisper small, 안전 규칙 없음 | 304/375 (81 %) | **17** | 133/141 (94 %) | **8** | 1.07 s |
+| Whisper small, v1 | 298/375 (79 %) | 17 | 139/141 (99 %) | 2 | 1.07 s |
+| **Whisper small, v2** (사용) | 297/375 (79 %) | **4** | 141/141 (100 %) | **0** | 1.07 s |
+| Whisper small 명령어 힌트 없음, v2 | 211/375 (56 %) | 6 | 141/141 (100 %) | 0 | 0.83 s |
+
+잡음별(small, v2): 없음 88 %, SNR 10 dB 78 %, SNR 3 dB 72 %. 목소리별: edge-tts 88–92 %, Heami 61–65 %.
+
+**처음 보는 문장으로 검증.** v2는 위 표를 보고 맞췄으므로, 뒤에 새 문장 24개를 써서 규칙을 바꾸지 않고 채점했다([`heldout/summary.md`](docs/voice_compare/heldout/summary.md)). small v2는 명령 224/285(79 %)를 맞히고 잘못된 명령은 4개였지만, 명령 아닌 말 111개 중 25개를 받아들였다(무시 77 %). 대부분 "저기 노란 부표 보인다"(→ 노랑 선회)와 "출발선은 어디야?"(→ 출발)였고, 키보드도 같은 두 문장에서 틀렸다. 즉 인식 오류가 아니라 문법의 한계다. 이들도 "네"를 들어야 실행된다. 바로 실행된 것은 정지 두 번(환청 "출발, 정지, 멈춰, 다시 가")이고, 잘못된 정지는 배를 세울 뿐이다.
+
+**음성으로 전 구간 주행** (`START_MODE = 1`; [음성 기록](docs/voice_compare/live/voice_console.txt), [항적](docs/results/run_20261212_011728_track.png)): [`demo_play.txt`](docs/voice_compare/demo_play.txt)의 음성 파일을 노드에 차례로 들려줬다. "출발해" + "네"로 5.9 s에 출발, WP1Go에서 "배 멈춰"로 정지, 잡음("2번 베이" × 45로 들림)은 반복으로 버림, "다시 가" + "그래, 보내"로 재개, "오늘 바람 많이 부네"는 무시. "가운데 베이로 대"는 되물었지만 뒤의 "응"이 낮은 확신(−1.07)으로 들려 버려졌다. 그래서 도킹 목표는 **바뀌지 않았고**, 배는 `CMD_WAIT` 뒤 기본값 3번 베이로 갔다. "부표 3개 다 돌아" + "네"로 부표를 정했다. 일곱 구간을 570 s에 마쳤다(정지 포함 임무 시간 564 s).
+
+한계: 실제 마이크가 아닌 합성 음성·잡음(`--mic` 경로는 만들었지만 시험 못 함), 파일마다 화자 한 명, 고정 문법.
+
+#### 부표 선회를 학습 정책으로 (강화학습)
+
+구간 4 의 1 회전 선회 (`BuoyOrbit`, 유도 모드 5) 를 벡터장 유도 대신 강화학습으로 학습한 정책이 맡을 수 있다. `setup.m` 의 `ORBIT_CTRL = 1` (기본값) 이면 학습 정책, `0` 이면 벡터장.
+
+**정책이 하는 일.** 0.2 s 마다 9 개 값 (반경 오차, 접선 대비 선수각, u, v, r, 직전 출력) 을 보고 세 개를 낸다: 접선에서 더할 선수각 (±80°), 전진속도 명령 (0.3~1.8 m/s), 옆속도 명령 (±0.5 m/s). 그 아래 선수각 PD · 전진 · 옆 PI 와 3 추진기 배분은 그대로다. 정책은 9-64-64-3 tanh 신경망이고, 가중치 4995 개는 [`simulink/orbit_policy.mat`](simulink/orbit_policy.mat) 에 있다. Guidance 서브시스템의 MATLAB Function `OrbitPol` 이 계산하므로 제어 루프에 파이썬이 없다. 부표에서 2.8 m 보다 가깝거나 18 m 보다 멀어지거나 출력이 이상하면 그 부표는 벡터장이 이어받는다 (Gazebo 주행에서는 한 번도 없었음). 시계·반시계는 정책을 뒤집어 같은 정책으로 돈다.
+
+**학습** ([`rl/`](rl/)). 배 모델은 VRX xacro 값 (질량, 관성, 선형·2 차 감쇠) 의 WAM-V 3 자유도 식에 우리 Simulink 내부 루프와 추력 배분을 그대로 옮긴 것이다. 벡터장으로 닫은 루프가 Gazebo 기록 (한 바퀴 41~44 s, 반경 평균 6.7 m) 과 맞는다. 에피소드마다 배를 바꾼다: 질량·관성 0.8~1.6 배, 감쇠 0.7~1.3 배, 추력 0.85~1.1 배, 지연 0~0.1 s, 해류 0~0.15 m/s, 부표 위치 오차 0~0.7 m (선회 중 움직임), 측정 잡음. 출발은 기록처럼 1 m/s 로 달려 들어오거나 거의 멈춘 채다. 보상 = 돈 각도 − 반경 오차² − 출력 변화², 1 회전 완료 +10, 접촉 −30. PPO ([Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)), 시드 3 개 × 300 만 스텝, CPU 로 각 약 10 분.
+
+v1 은 접촉 벌점만 있어 너무 가까이 돌았다 (시험 배의 0.4~1.8 % 접촉). v2 는 3.8 m 안에 벌점을 더하고 3.0 m 안이면 에피소드를 끝낸다. **v2 는 v1 의 시험 결과를 보고 만든 것**이다. 내보낸 정책은 v2 seed 2.
+
+![학습 곡선](docs/rl_compare/curve.png)
+
+*왼쪽: 학습 보상 (v2). 나머지: 10 만 스텝마다 고정한 배 64 척에서 잰 한 바퀴 시간 · 정상 반경 오차 · 가장 가까운 거리. 점선은 v1 과 고전 제어.*
+
+**모델에서 비교** ([`summary.md`](docs/rl_compare/summary.md)): 학습·맞춤에 쓰지 않은 시험 배 500 척. "고전 다시 맞춤" 은 벡터장의 이득과 속도를 다른 배 100 척에서 격자 탐색으로 고른 것 — 원래 이득만이 아니라 맞춘 고전 제어와도 비교하려고.
+
+| 방식 | 완료 | 접촉 | 한 바퀴 시간 (평균 · 95 %) | 반경 평균 | 가장 가까운 거리 (최소 · 평균) | 정상 반경 오차 RMS |
+|---|---|---|---|---|---|---|
+| 고전, Simulink 그대로 (K_LOI 0.6, U 1.2) | 100 % | 0 % | 42.7 · 47.5 s | 6.74 m | 2.54 · 4.20 m | 1.53 m |
+| 고전 다시 맞춤 (K_LOI 2.0, U 1.8) | 99.6 % | 0.4 % | 33.7 · 39.9 s | 6.23 m | 2.49 · 3.76 m | 1.08 m |
+| RL v1, 시드 3 개 | 98.2~99.6 % | 0.4~1.8 % | 18.8~19.4 s | 5.5~5.6 m | 2.48 · 3.2~3.5 m | 0.92~1.16 m |
+| **RL v2, 시드 3 개** | **100 %** | **0 %** | **19.9~20.3 s** | 5.7~5.8 m | 2.84~3.10 · 3.7~3.8 m | **0.70~0.78 m** |
+
+목표 반경 5 m, 접촉 = 부표 2.5 m 안, 정상 오차는 선회 뒤쪽 3/4 에서 실제 부표 기준.
+
+**Gazebo 에서 비교** ([`gazebo.md`](docs/rl_compare/gazebo.md)): 같은 대화 명령 ("3번 베이로 도킹하고 부표는 셋 다 규정대로 돌아") 으로 전 구간 주행, 실제 부표 기준.
+
+| 방식 | 선회 수 | 1 회전 · 방향 맞음 | 한 바퀴 시간 | 반경 평균 | 가장 가까운 거리 | 정상 반경 오차 RMS |
+|---|---|---|---|---|---|---|
+| 고전 (벡터장) | 6 (2 회 주행) | 6/6 | 49.6 s | 7.04 m | 4.26 m | 1.67 m |
+| 학습 정책 (PPO v2) | 9 (3 회 주행) | 9/9 | 23.7 s | 5.62 m | 3.94 m | 0.74 m |
+
+**선회에서 빠져나오기.** 정책을 처음 Gazebo 에 넣었을 때 선회만 봐서는 안 보이던 문제가 나왔다. 마지막 (빨강) 부표를 약 4 m 거리에서 빠르게 끝내고 WP2 쪽으로 도는 사이 부표에 닿았다 (3 회 중 2 회 거기서 못 빠져나옴). 고전 제어도 같은 곳을 2.5 m 로 겨우 지나고 있었다. 그래서 차트가 선회를 끝내는 조건을 바꿨다: 1 회전을 채운 뒤, 다음 목표까지의 직선이 부표를 `ORBIT_CLR` = 4 m 이상 비켜 가고 선수가 그쪽 ±60° 안일 때 (못 맞추면 한 바퀴 더 돈 뒤) 끝낸다. 두 제어 모두에 적용되고, 위 표의 360° 넘는 회전 (예: 596°) 이 이 조건 때문이다.
+
+| 주행 | 선회 | 빠져나오기 | 결과 | 주행 시간 |
+|---|---|---|---|---|
+| [run_20261214_212906](docs/results/run_20261214_212906_track.png) | 고전 | 이전 | 완주 | 493.0 s |
+| [run_20261214_223804](docs/results/run_20261214_223804_track.png) | 고전 | 새 조건 | 완주 | 492.2 s |
+| [run_20261214_172103](docs/results/run_20261214_172103_track.png) | RL | 이전 | 완주 (장애물 진입에서 110 s 멈춤) | 565.5 s |
+| [run_20261214_175625](docs/results/run_20261214_175625_track.png) | RL | 이전 | 선회 뒤 **빨강 부표에 걸림** | – |
+| [run_20261214_214819](docs/results/run_20261214_214819_track.png) | RL | 이전 | **빨강 부표에 걸림**, 도킹도 실패 (아래) | – |
+| [run_20261214_222506](docs/results/run_20261214_222506_track.png) | RL | 새 조건 | 완주 | **447.2 s** |
+| [run_20261214_225154](docs/results/run_20261214_225154_track.png) | RL | 새 조건 | 완주 | **449.7 s** |
+| [run_20261214_231047](docs/results/run_20261214_231047_track.png) | RL | 새 조건 | 못 마침: 도킹 98 s 부터 위치가 갱신되지 않음 | – |
+
+마지막 주행 (그리고 run_20261214_214819 의 도킹) 은 도킹 정렬부터 위치·선수각·속도가 소수점까지 그대로다. 시뮬레이터의 위치가 멈춘 것이고, 선회 전이라 정책은 동작하지 않는 구간이다. 원인은 아직 못 찾았다. 새 조건으로 완주한 주행의 선수각 RMS (D4): RL 8.6° · 7.7°, 고전 7.2°.
+
+한계: 모델에 파도·바람이 없다 (이 월드에도 없음). 새 조건의 RL 주행은 3 회. v2 의 안전 항과 빠져나오기 조건은 둘 다 실패를 보고 더한 것이다.
+
 #### 장애물 구간: 최종점만 주는 아크뱅크 회피
 
 진입 게이트를 지나면 Simulink가 아크뱅크 노드에 점 하나만 준다: 종료 게이트 중심(`OBS_GOAL`). 노드는 이 점과 라이다 점군만 쓰고 경로를 미리 짜지 않는다. 노드가 속도와 절대 선수각을 내면 Simulink가 따라간다.
@@ -677,6 +894,25 @@ bash tools/collect_placards.sh                    # 배치 4 × 자리 8 → ~/c
 python3 ros2/tp_perception/eval_vision.py ~/capstone_ws/tp_auto/vlm_frames   # docs/vlm_compare/log_*.jsonl 이 있으면 다시 부르지 않음
 ```
 
+음성 (WSL):
+```bash
+bash tools/setup_voice.sh                 # 처음 한 번: 가상환경 ~/capstone_ws/voice_venv, faster-whisper, Whisper 모델
+bash voice.sh --text                      # 글자로 입력 (같은 문법·확인 절차)
+bash voice.sh --play docs/voice_compare/demo_play.txt   # 데모 음성 재생 (MATLAB: START_MODE = 1; run_trial)
+bash voice.sh --mic                       # WSLg PulseAudio 마이크 (시험 못 함)
+~/capstone_ws/voice_venv/bin/python tools/make_voice_set.py ~/capstone_ws/voice_data/set   # 시험 음성 만들기
+python3 ros2/tp_perception/eval_voice.py ~/capstone_ws/voice_data/set   # docs/voice_compare/stt_*.jsonl 재사용
+```
+
+부표 선회 강화학습 (WSL, 임무 주행에는 필요 없음):
+```bash
+bash tools/setup_rl.sh                                   # 처음 한 번: 가상환경 ~/capstone_ws/rl_venv, torch (CPU), stable-baselines3
+~/capstone_ws/rl_venv/bin/python rl/train.py --seed 2 --steps 3000000 --envs 8   # -> rl/runs/seed2 (--v1: 안전 항 없이)
+~/capstone_ws/rl_venv/bin/python rl/eval_rl.py           # 시험 배 500 척 -> docs/rl_compare/summary.md, curve.png
+~/capstone_ws/rl_venv/bin/python rl/export_policy.py rl/runs/seed2/model.zip   # -> simulink/orbit_policy.mat
+python3 rl/orbit_logs.py <고전 .mat ...> -- <RL .mat ...>   # Gazebo 기록 -> docs/rl_compare/gazebo.md
+```
+
 시행마다 `logs/`에 남는 것:
 - `run_<시각>.mat`: 전 신호
 - `run_<시각>_transitions.csv`: Stateflow 상태 전이
@@ -690,6 +926,8 @@ python3 ros2/tp_perception/eval_vision.py ~/capstone_ws/tp_auto/vlm_frames   # d
 |---|---|---|
 | 대화 명령이 없을 때 지정 표식 | `DOCK_TARGET_COLOR` (1 빨강, 2 초록, 3 파랑, 4 주황, 5 노랑), `DOCK_TARGET_SHAPE` (1 삼각형, 2 원, 3 네모) | 빨강 삼각형 |
 | 대화 명령 | `CMD_MODE` (0 = 기다리지 않음, 1 = 기다림), `CMD_WAIT` [s] | 1, 60 |
+| 음성으로 출발 | `START_MODE` (0 = `T_wait` 뒤 바로 출발, 1 = "출발"을 기다림) | 0 |
+| 부표 선회 | `ORBIT_CTRL` (1 = 학습 정책, 0 = 벡터장), `ORBIT_CLR` (선회를 끝낼 때 비켜 갈 거리) | 1, 4.0 m |
 | 부표 탐색 | `SEARCH_MODE` (0 = 알려진 위치 `SEARCH_NEC`, 1 = 퓨전), `SEARCH_AREA`, `SEARCH_SCAN`, `SEARCH_SPIN` | 1 (퓨전) |
 | 속도 | `U_CRUISE`, `U_GATE`, `U_OBS`, `U_APPR`, `U_LOITER` | 1.7, 1.3, 0.9, 0.6, 1.2 m/s |
 | 장애물 상위 판단 | `OBS_DETOUR` | 0 (최종점만) |
@@ -718,12 +956,14 @@ python3 ros2/tp_perception/eval_vision.py ~/capstone_ws/tp_auto/vlm_frames   # d
 ```
 run_all.sh / stop.sh        WSL: 월드·배·인지 노드·Rviz2 띄우기 / 끄기
 chat.sh                     WSL: 도킹·로이터링 명령 대화창
+voice.sh                    WSL: 음성 명령 (출발·정지·재개·목표)
 setup.m                     모든 상수: 코스 지점, 속도, 게인, ROS 도메인
 simulink/
   build_tp_auto.m           TP_auto.slx 를 처음부터 만든다
   TP_auto.slx               자율운항 모델 (Stateflow 차트 하나)
   tp_auto_init.m / _stop.m  InitFcn(도메인·토픽 확인·RTF 페이싱·GCS) / StopFcn(추력 0·기록·요약)
   gcs_auto.m                GCS: 위성지도 + RMS 실시간 플롯 넷
+  orbit_policy.mat          부표 선회 학습 정책 (OrbitPol 블록의 가중치)
   tp_summary.m, gcs_tags.m  주행 요약 / 기록 열 순서
 ros2/tp_perception/         인지 노드 (단일 파이썬 파일)
   arc_avoidance.py          어댑터: 토픽 이음, 가상 경계 점, /tp/vfh 중계
@@ -733,14 +973,24 @@ ros2/tp_perception/         인지 노드 (단일 파이썬 파일)
   eval_chat.py              LLM 과 낱말 규칙 해석기 비교
   grab_frames.py            배를 옮기며 표식 사진 저장
   eval_vision.py            VLM 과 OpenCV 표식 판정 비교
+  voice_cmd.py              음성 노드 → /tp/cmd/run, /tp/cmd/dock, /tp/cmd/loiter (마이크·파일·글자)
+  stt_worker.py             Whisper 작업자 (음성 가상환경에서 돎)
+  voice_grammar.py          고정 한국어 문법과 안전 규칙
+  eval_voice.py             키보드 vs Whisper 비교
   kaboat2026/               대회 아크뱅크 노드, 원본 사본
 sim/                        런치 파일, WAM-V xacro, Rviz 설정, 월드 (강의 사본)
 tools/                      run_trial.m, clean_cache.m, plot_run.m, eval_search.m, gcs_replay.m, gcs_video.m, export_screens.m,
-                            placard_world.py, collect_placards.sh (VLM 시험용 표식 사진)
+                            placard_world.py, collect_placards.sh (VLM 시험용 표식 사진),
+                            setup_voice.sh, make_voice_set.py (음성 가상환경, 시험 음성)
+                            setup_rl.sh (강화학습 가상환경)
+rl/                         부표 선회 강화학습: orbit_env.py (배 모델, Gym 환경), train.py (PPO), eval_rl.py,
+                            export_policy.py, orbit_logs.py; runs/ (v2) · runs_v1/: 모델, 학습 곡선
 docs/results/               예시 시행 기록·그림
 docs/chat/                  예시 시행의 대화 기록
 docs/llm_compare/           LLM 과 낱말 규칙 비교: 문장, 프롬프트–출력 로그, 표
 docs/vlm_compare/           VLM 과 OpenCV 비교: 사진, 프롬프트–출력 로그, 표, 전 구간 주행의 사진
+docs/voice_compare/         키보드 vs Whisper: 문장, 인식 로그, 표, 새 문장 검증, 데모 음성, 전 구간 주행 음성 기록
+docs/rl_compare/            RL vs 고전: 학습 곡선, 모델 시험 (500 척), Gazebo 선회
 docs/gcs/                   GCS 화면
 docs/simulink/              서브시스템 전부와 Stateflow 차트 캡처
 docs/notes/README_ko.md     구간별 상세 한국어 노트

@@ -1,0 +1,396 @@
+{"text": "자, 출발합시다.", "logprob": -0.479, "nospeech": 0.048, "sec": 0.985, "file": "h_start1_heami_clean.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.459, "nospeech": 0.033, "sec": 0.858, "file": "h_start1_heami_snr10.wav", "said": "자, 출발합시다"}
+{"text": "자 출발합시다", "logprob": -0.438, "nospeech": 0.125, "sec": 0.846, "file": "h_start1_heami_snr3.wav", "said": "자, 출발합시다"}
+{"text": "자 출발합시다", "logprob": -0.332, "nospeech": 0.035, "sec": 0.815, "file": "h_start1_heami_fast_clean.wav", "said": "자, 출발합시다"}
+{"text": "자 출발합시다", "logprob": -0.33, "nospeech": 0.129, "sec": 0.813, "file": "h_start1_heami_fast_snr10.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다", "logprob": -0.48, "nospeech": 0.273, "sec": 0.811, "file": "h_start1_heami_fast_snr3.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.443, "nospeech": 0.024, "sec": 0.863, "file": "h_start1_sunhi_clean.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.454, "nospeech": 0.023, "sec": 0.857, "file": "h_start1_sunhi_snr10.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.386, "nospeech": 0.036, "sec": 0.855, "file": "h_start1_sunhi_snr3.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.455, "nospeech": 0.052, "sec": 0.881, "file": "h_start1_injoon_clean.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.528, "nospeech": 0.033, "sec": 0.874, "file": "h_start1_injoon_snr10.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다", "logprob": -0.464, "nospeech": 0.031, "sec": 0.827, "file": "h_start1_injoon_snr3.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다.", "logprob": -0.422, "nospeech": 0.025, "sec": 0.811, "file": "h_start1_hyunsu_clean.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다", "logprob": -0.385, "nospeech": 0.039, "sec": 0.818, "file": "h_start1_hyunsu_snr10.wav", "said": "자, 출발합시다"}
+{"text": "자, 출발합시다", "logprob": -0.37, "nospeech": 0.023, "sec": 0.797, "file": "h_start1_hyunsu_snr3.wav", "said": "자, 출발합시다"}
+{"text": "시작!", "logprob": -0.644, "nospeech": 0.128, "sec": 0.731, "file": "h_start2_heami_clean.wav", "said": "시작"}
+{"text": "시작!", "logprob": -1.073, "nospeech": 0.054, "sec": 0.74, "file": "h_start2_heami_snr10.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.537, "nospeech": 0.097, "sec": 0.743, "file": "h_start2_heami_snr3.wav", "said": "시작"}
+{"text": "감사합니다.", "logprob": -0.955, "nospeech": 0.219, "sec": 0.753, "file": "h_start2_heami_fast_clean.wav", "said": "시작"}
+{"text": "감사합니다!", "logprob": -0.816, "nospeech": 0.118, "sec": 0.771, "file": "h_start2_heami_fast_snr10.wav", "said": "시작"}
+{"text": "심장!", "logprob": -1.016, "nospeech": 0.219, "sec": 0.788, "file": "h_start2_heami_fast_snr3.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.624, "nospeech": 0.123, "sec": 0.78, "file": "h_start2_sunhi_clean.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.634, "nospeech": 0.145, "sec": 0.787, "file": "h_start2_sunhi_snr10.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.607, "nospeech": 0.256, "sec": 0.766, "file": "h_start2_sunhi_snr3.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.638, "nospeech": 0.113, "sec": 0.781, "file": "h_start2_injoon_clean.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.653, "nospeech": 0.105, "sec": 0.781, "file": "h_start2_injoon_snr10.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.684, "nospeech": 0.132, "sec": 0.767, "file": "h_start2_injoon_snr3.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.593, "nospeech": 0.083, "sec": 0.78, "file": "h_start2_hyunsu_clean.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.633, "nospeech": 0.159, "sec": 0.786, "file": "h_start2_hyunsu_snr10.wav", "said": "시작"}
+{"text": "시작!", "logprob": -0.637, "nospeech": 0.095, "sec": 0.838, "file": "h_start2_hyunsu_snr3.wav", "said": "시작"}
+{"text": "정지", "logprob": -0.725, "nospeech": 0.244, "sec": 0.808, "file": "h_stop1_heami_clean.wav", "said": "정지, 정지!"}
+{"text": "정지! 정지!", "logprob": -0.621, "nospeech": 0.304, "sec": 0.911, "file": "h_stop1_heami_snr10.wav", "said": "정지, 정지!"}
+{"text": "정지! 정지!", "logprob": -0.639, "nospeech": 0.305, "sec": 0.884, "file": "h_stop1_heami_snr3.wav", "said": "정지, 정지!"}
+{"text": "정지!", "logprob": -0.762, "nospeech": 0.102, "sec": 0.807, "file": "h_stop1_heami_fast_clean.wav", "said": "정지, 정지!"}
+{"text": "정지! 정지!", "logprob": -0.522, "nospeech": 0.256, "sec": 0.808, "file": "h_stop1_heami_fast_snr10.wav", "said": "정지, 정지!"}
+{"text": "정지! 정지!", "logprob": -0.529, "nospeech": 0.206, "sec": 0.803, "file": "h_stop1_heami_fast_snr3.wav", "said": "정지, 정지!"}
+{"text": "정지, 정지", "logprob": -0.505, "nospeech": 0.093, "sec": 0.823, "file": "h_stop1_sunhi_clean.wav", "said": "정지, 정지!"}
+{"text": "정지", "logprob": -0.736, "nospeech": 0.085, "sec": 0.74, "file": "h_stop1_sunhi_snr10.wav", "said": "정지, 정지!"}
+{"text": "정지", "logprob": -0.823, "nospeech": 0.078, "sec": 0.775, "file": "h_stop1_sunhi_snr3.wav", "said": "정지, 정지!"}
+{"text": "정지", "logprob": -0.647, "nospeech": 0.055, "sec": 0.795, "file": "h_stop1_injoon_clean.wav", "said": "정지, 정지!"}
+{"text": "정지", "logprob": -0.958, "nospeech": 0.067, "sec": 0.786, "file": "h_stop1_injoon_snr10.wav", "said": "정지, 정지!"}
+{"text": "정지 정지", "logprob": -0.604, "nospeech": 0.142, "sec": 0.84, "file": "h_stop1_injoon_snr3.wav", "said": "정지, 정지!"}
+{"text": "정지", "logprob": -0.79, "nospeech": 0.111, "sec": 0.758, "file": "h_stop1_hyunsu_clean.wav", "said": "정지, 정지!"}
+{"text": "정지! 정지!", "logprob": -0.658, "nospeech": 0.058, "sec": 0.789, "file": "h_stop1_hyunsu_snr10.wav", "said": "정지, 정지!"}
+{"text": "정지! 정지!", "logprob": -0.628, "nospeech": 0.106, "sec": 0.805, "file": "h_stop1_hyunsu_snr3.wav", "said": "정지, 정지!"}
+{"text": "멈춰 멈춰", "logprob": -0.327, "nospeech": 0.292, "sec": 0.8, "file": "h_stop2_heami_clean.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.242, "nospeech": 0.19, "sec": 0.789, "file": "h_stop2_heami_snr10.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.566, "nospeech": 0.13, "sec": 0.841, "file": "h_stop2_heami_snr3.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰.", "logprob": -0.321, "nospeech": 0.354, "sec": 0.802, "file": "h_stop2_heami_fast_clean.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.246, "nospeech": 0.166, "sec": 0.787, "file": "h_stop2_heami_fast_snr10.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.402, "nospeech": 0.162, "sec": 0.786, "file": "h_stop2_heami_fast_snr3.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰!", "logprob": -0.463, "nospeech": 0.115, "sec": 0.802, "file": "h_stop2_sunhi_clean.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.349, "nospeech": 0.219, "sec": 0.785, "file": "h_stop2_sunhi_snr10.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.296, "nospeech": 0.3, "sec": 0.782, "file": "h_stop2_sunhi_snr3.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰!", "logprob": -0.53, "nospeech": 0.146, "sec": 0.831, "file": "h_stop2_injoon_clean.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.365, "nospeech": 0.062, "sec": 0.863, "file": "h_stop2_injoon_snr10.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.285, "nospeech": 0.109, "sec": 0.877, "file": "h_stop2_injoon_snr3.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.365, "nospeech": 0.095, "sec": 0.817, "file": "h_stop2_hyunsu_clean.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.295, "nospeech": 0.083, "sec": 0.832, "file": "h_stop2_hyunsu_snr10.wav", "said": "멈춰 멈춰"}
+{"text": "멈춰 멈춰", "logprob": -0.255, "nospeech": 0.135, "sec": 0.83, "file": "h_stop2_hyunsu_snr3.wav", "said": "멈춰 멈춰"}
+{"text": "당장 중지해.", "logprob": -0.305, "nospeech": 0.073, "sec": 0.848, "file": "h_stop3_heami_clean.wav", "said": "당장 중지해"}
+{"text": "당장중지해", "logprob": -0.726, "nospeech": 0.211, "sec": 0.808, "file": "h_stop3_heami_snr10.wav", "said": "당장 중지해"}
+{"text": "당장 진지해", "logprob": -0.996, "nospeech": 0.148, "sec": 0.859, "file": "h_stop3_heami_snr3.wav", "said": "당장 중지해"}
+{"text": "당장 중지해.", "logprob": -0.479, "nospeech": 0.079, "sec": 0.839, "file": "h_stop3_heami_fast_clean.wav", "said": "당장 중지해"}
+{"text": "당장중지해", "logprob": -0.721, "nospeech": 0.173, "sec": 0.839, "file": "h_stop3_heami_fast_snr10.wav", "said": "당장 중지해"}
+{"text": "당장 김치찌개", "logprob": -0.807, "nospeech": 0.173, "sec": 0.856, "file": "h_stop3_heami_fast_snr3.wav", "said": "당장 중지해"}
+{"text": "당장 중지해.", "logprob": -0.453, "nospeech": 0.145, "sec": 0.843, "file": "h_stop3_sunhi_clean.wav", "said": "당장 중지해"}
+{"text": "당장 종지해!", "logprob": -0.467, "nospeech": 0.228, "sec": 0.894, "file": "h_stop3_sunhi_snr10.wav", "said": "당장 중지해"}
+{"text": "당장 중지해.", "logprob": -0.534, "nospeech": 0.273, "sec": 0.857, "file": "h_stop3_sunhi_snr3.wav", "said": "당장 중지해"}
+{"text": "당장 중지해!", "logprob": -0.488, "nospeech": 0.353, "sec": 0.908, "file": "h_stop3_injoon_clean.wav", "said": "당장 중지해"}
+{"text": "당장 중지해!", "logprob": -0.466, "nospeech": 0.177, "sec": 0.847, "file": "h_stop3_injoon_snr10.wav", "said": "당장 중지해"}
+{"text": "당장 준수해!", "logprob": -0.689, "nospeech": 0.222, "sec": 0.849, "file": "h_stop3_injoon_snr3.wav", "said": "당장 중지해"}
+{"text": "당장 중지해", "logprob": -0.409, "nospeech": 0.195, "sec": 0.799, "file": "h_stop3_hyunsu_clean.wav", "said": "당장 중지해"}
+{"text": "당장 중지해", "logprob": -0.492, "nospeech": 0.23, "sec": 0.765, "file": "h_stop3_hyunsu_snr10.wav", "said": "당장 중지해"}
+{"text": "당장 중지해", "logprob": -0.515, "nospeech": 0.422, "sec": 0.788, "file": "h_stop3_hyunsu_snr3.wav", "said": "당장 중지해"}
+{"text": "다시 출발해!", "logprob": -0.407, "nospeech": 0.201, "sec": 0.788, "file": "h_res1_heami_clean.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.722, "nospeech": 0.15, "sec": 0.827, "file": "h_res1_heami_snr10.wav", "said": "다시 출발해"}
+{"text": "다시 출발해!", "logprob": -0.434, "nospeech": 0.208, "sec": 0.821, "file": "h_res1_heami_snr3.wav", "said": "다시 출발해"}
+{"text": "다시 출발해.", "logprob": -0.379, "nospeech": 0.047, "sec": 0.792, "file": "h_res1_heami_fast_clean.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.244, "nospeech": 0.095, "sec": 0.798, "file": "h_res1_heami_fast_snr10.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.287, "nospeech": 0.116, "sec": 0.767, "file": "h_res1_heami_fast_snr3.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.359, "nospeech": 0.037, "sec": 0.788, "file": "h_res1_sunhi_clean.wav", "said": "다시 출발해"}
+{"text": "다시 출발해.", "logprob": -0.419, "nospeech": 0.049, "sec": 0.788, "file": "h_res1_sunhi_snr10.wav", "said": "다시 출발해"}
+{"text": "다시 출발해.", "logprob": -0.469, "nospeech": 0.057, "sec": 0.799, "file": "h_res1_sunhi_snr3.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.403, "nospeech": 0.04, "sec": 0.805, "file": "h_res1_injoon_clean.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.325, "nospeech": 0.045, "sec": 0.793, "file": "h_res1_injoon_snr10.wav", "said": "다시 출발해"}
+{"text": "다시 출발해!", "logprob": -0.446, "nospeech": 0.047, "sec": 0.761, "file": "h_res1_injoon_snr3.wav", "said": "다시 출발해"}
+{"text": "다시 출발해.", "logprob": -0.508, "nospeech": 0.033, "sec": 0.806, "file": "h_res1_hyunsu_clean.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.314, "nospeech": 0.106, "sec": 0.782, "file": "h_res1_hyunsu_snr10.wav", "said": "다시 출발해"}
+{"text": "다시 출발해", "logprob": -0.286, "nospeech": 0.074, "sec": 0.782, "file": "h_res1_hyunsu_snr3.wav", "said": "다시 출발해"}
+{"text": "계속 진행해.", "logprob": -0.501, "nospeech": 0.036, "sec": 0.789, "file": "h_res2_heami_clean.wav", "said": "계속 진행해"}
+{"text": "계속 지는데", "logprob": -0.542, "nospeech": 0.113, "sec": 0.757, "file": "h_res2_heami_snr10.wav", "said": "계속 진행해"}
+{"text": "계속 지는데", "logprob": -0.506, "nospeech": 0.204, "sec": 0.785, "file": "h_res2_heami_snr3.wav", "said": "계속 진행해"}
+{"text": "계속 진행해.", "logprob": -0.508, "nospeech": 0.059, "sec": 0.798, "file": "h_res2_heami_fast_clean.wav", "said": "계속 진행해"}
+{"text": "계속 지는 데", "logprob": -0.536, "nospeech": 0.057, "sec": 0.773, "file": "h_res2_heami_fast_snr10.wav", "said": "계속 진행해"}
+{"text": "계속 지는 게", "logprob": -0.634, "nospeech": 0.094, "sec": 0.772, "file": "h_res2_heami_fast_snr3.wav", "said": "계속 진행해"}
+{"text": "계속 진행해!", "logprob": -0.512, "nospeech": 0.024, "sec": 0.789, "file": "h_res2_sunhi_clean.wav", "said": "계속 진행해"}
+{"text": "계속 진행해.", "logprob": -0.523, "nospeech": 0.159, "sec": 0.799, "file": "h_res2_sunhi_snr10.wav", "said": "계속 진행해"}
+{"text": "계속 진행너.", "logprob": -0.831, "nospeech": 0.156, "sec": 0.824, "file": "h_res2_sunhi_snr3.wav", "said": "계속 진행해"}
+{"text": "계속 진행해!", "logprob": -0.523, "nospeech": 0.11, "sec": 0.794, "file": "h_res2_injoon_clean.wav", "said": "계속 진행해"}
+{"text": "계속 진행해!", "logprob": -0.533, "nospeech": 0.073, "sec": 0.807, "file": "h_res2_injoon_snr10.wav", "said": "계속 진행해"}
+{"text": "계속 진행해!", "logprob": -0.57, "nospeech": 0.036, "sec": 0.794, "file": "h_res2_injoon_snr3.wav", "said": "계속 진행해"}
+{"text": "계속 진행해!", "logprob": -0.458, "nospeech": 0.067, "sec": 0.791, "file": "h_res2_hyunsu_clean.wav", "said": "계속 진행해"}
+{"text": "계속 진행해!", "logprob": -0.552, "nospeech": 0.076, "sec": 0.819, "file": "h_res2_hyunsu_snr10.wav", "said": "계속 진행해"}
+{"text": "계속 진행해", "logprob": -0.458, "nospeech": 0.071, "sec": 0.867, "file": "h_res2_hyunsu_snr3.wav", "said": "계속 진행해"}
+{"text": "예", "logprob": -0.847, "nospeech": 0.207, "sec": 0.787, "file": "h_yes1_heami_clean.wav", "said": "예"}
+{"text": "응", "logprob": -0.697, "nospeech": 0.471, "sec": 0.786, "file": "h_yes1_heami_snr10.wav", "said": "예"}
+{"text": "끝", "logprob": -1.165, "nospeech": 0.427, "sec": 0.817, "file": "h_yes1_heami_snr3.wav", "said": "예"}
+{"text": "이", "logprob": -1.144, "nospeech": 0.282, "sec": 0.812, "file": "h_yes1_heami_fast_clean.wav", "said": "예"}
+{"text": "네", "logprob": -0.964, "nospeech": 0.487, "sec": 0.75, "file": "h_yes1_heami_fast_snr10.wav", "said": "예"}
+{"text": "네", "logprob": -1.142, "nospeech": 0.489, "sec": 0.702, "file": "h_yes1_heami_fast_snr3.wav", "said": "예"}
+{"text": "예", "logprob": -0.956, "nospeech": 0.238, "sec": 0.711, "file": "h_yes1_sunhi_clean.wav", "said": "예"}
+{"text": "예", "logprob": -0.822, "nospeech": 0.321, "sec": 0.716, "file": "h_yes1_sunhi_snr10.wav", "said": "예"}
+{"text": "네", "logprob": -1.031, "nospeech": 0.275, "sec": 0.729, "file": "h_yes1_sunhi_snr3.wav", "said": "예"}
+{"text": "예", "logprob": -0.989, "nospeech": 0.194, "sec": 0.734, "file": "h_yes1_injoon_clean.wav", "said": "예"}
+{"text": "네", "logprob": -1.246, "nospeech": 0.237, "sec": 0.726, "file": "h_yes1_injoon_snr10.wav", "said": "예"}
+{"text": "예!", "logprob": -1.258, "nospeech": 0.225, "sec": 0.721, "file": "h_yes1_injoon_snr3.wav", "said": "예"}
+{"text": "에이", "logprob": -1.289, "nospeech": 0.354, "sec": 0.759, "file": "h_yes1_hyunsu_clean.wav", "said": "예"}
+{"text": "네", "logprob": -1.079, "nospeech": 0.509, "sec": 0.736, "file": "h_yes1_hyunsu_snr10.wav", "said": "예"}
+{"text": "네", "logprob": -1.02, "nospeech": 0.502, "sec": 0.774, "file": "h_yes1_hyunsu_snr3.wav", "said": "예"}
+{"text": "네. 실현해.", "logprob": -0.518, "nospeech": 0.067, "sec": 0.83, "file": "h_yes2_heami_clean.wav", "said": "네, 실행해"}
+{"text": "네, 실현해.", "logprob": -0.8, "nospeech": 0.214, "sec": 0.823, "file": "h_yes2_heami_snr10.wav", "said": "네, 실행해"}
+{"text": "네, 싫은데", "logprob": -0.811, "nospeech": 0.404, "sec": 0.789, "file": "h_yes2_heami_snr3.wav", "said": "네, 실행해"}
+{"text": "네, 싫은데", "logprob": -0.413, "nospeech": 0.051, "sec": 0.788, "file": "h_yes2_heami_fast_clean.wav", "said": "네, 실행해"}
+{"text": "네, 싫은데", "logprob": -0.413, "nospeech": 0.194, "sec": 0.794, "file": "h_yes2_heami_fast_snr10.wav", "said": "네, 실행해"}
+{"text": "네, 집에 가요", "logprob": -1.001, "nospeech": 0.257, "sec": 0.785, "file": "h_yes2_heami_fast_snr3.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.399, "nospeech": 0.067, "sec": 0.801, "file": "h_yes2_sunhi_clean.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.453, "nospeech": 0.173, "sec": 0.811, "file": "h_yes2_sunhi_snr10.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.47, "nospeech": 0.232, "sec": 0.805, "file": "h_yes2_sunhi_snr3.wav", "said": "네, 실행해"}
+{"text": "네. 실행해.", "logprob": -0.523, "nospeech": 0.11, "sec": 0.825, "file": "h_yes2_injoon_clean.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.593, "nospeech": 0.128, "sec": 0.822, "file": "h_yes2_injoon_snr10.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.525, "nospeech": 0.059, "sec": 0.832, "file": "h_yes2_injoon_snr3.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.486, "nospeech": 0.061, "sec": 0.802, "file": "h_yes2_hyunsu_clean.wav", "said": "네, 실행해"}
+{"text": "네, 실행해.", "logprob": -0.527, "nospeech": 0.254, "sec": 0.824, "file": "h_yes2_hyunsu_snr10.wav", "said": "네, 실행해"}
+{"text": "네, 싫어했네", "logprob": -0.502, "nospeech": 0.127, "sec": 0.835, "file": "h_yes2_hyunsu_snr3.wav", "said": "네, 실행해"}
+{"text": "좋아.", "logprob": -0.678, "nospeech": 0.103, "sec": 0.766, "file": "h_yes3_heami_clean.wav", "said": "좋아"}
+{"text": "투라!", "logprob": -1.054, "nospeech": 0.067, "sec": 0.79, "file": "h_yes3_heami_snr10.wav", "said": "좋아"}
+{"text": "투라스", "logprob": -0.825, "nospeech": 0.119, "sec": 0.801, "file": "h_yes3_heami_snr3.wav", "said": "좋아"}
+{"text": "좋아.", "logprob": -0.784, "nospeech": 0.156, "sec": 0.756, "file": "h_yes3_heami_fast_clean.wav", "said": "좋아"}
+{"text": "투락!", "logprob": -0.832, "nospeech": 0.11, "sec": 0.795, "file": "h_yes3_heami_fast_snr10.wav", "said": "좋아"}
+{"text": "안녕", "logprob": -1.315, "nospeech": 0.184, "sec": 0.77, "file": "h_yes3_heami_fast_snr3.wav", "said": "좋아"}
+{"text": "좋아.", "logprob": -0.728, "nospeech": 0.081, "sec": 0.769, "file": "h_yes3_sunhi_clean.wav", "said": "좋아"}
+{"text": "좋아", "logprob": -0.676, "nospeech": 0.185, "sec": 0.8, "file": "h_yes3_sunhi_snr10.wav", "said": "좋아"}
+{"text": "좋아.", "logprob": -0.806, "nospeech": 0.282, "sec": 0.814, "file": "h_yes3_sunhi_snr3.wav", "said": "좋아"}
+{"text": "좋아!", "logprob": -0.686, "nospeech": 0.093, "sec": 0.796, "file": "h_yes3_injoon_clean.wav", "said": "좋아"}
+{"text": "좋아", "logprob": -0.794, "nospeech": 0.166, "sec": 0.787, "file": "h_yes3_injoon_snr10.wav", "said": "좋아"}
+{"text": "좋아", "logprob": -0.756, "nospeech": 0.161, "sec": 0.814, "file": "h_yes3_injoon_snr3.wav", "said": "좋아"}
+{"text": "좋아!", "logprob": -0.811, "nospeech": 0.054, "sec": 0.779, "file": "h_yes3_hyunsu_clean.wav", "said": "좋아"}
+{"text": "좋아", "logprob": -0.743, "nospeech": 0.091, "sec": 0.71, "file": "h_yes3_hyunsu_snr10.wav", "said": "좋아"}
+{"text": "좋아", "logprob": -0.733, "nospeech": 0.08, "sec": 0.757, "file": "h_yes3_hyunsu_snr3.wav", "said": "좋아"}
+{"text": "아니야.", "logprob": -0.807, "nospeech": 0.122, "sec": 0.743, "file": "h_no1_heami_clean.wav", "said": "아니야"}
+{"text": "안녕", "logprob": -0.499, "nospeech": 0.218, "sec": 0.71, "file": "h_no1_heami_snr10.wav", "said": "아니야"}
+{"text": "안녕", "logprob": -0.48, "nospeech": 0.175, "sec": 0.72, "file": "h_no1_heami_snr3.wav", "said": "아니야"}
+{"text": "안녕", "logprob": -0.512, "nospeech": 0.198, "sec": 0.717, "file": "h_no1_heami_fast_clean.wav", "said": "아니야"}
+{"text": "안녕", "logprob": -0.534, "nospeech": 0.203, "sec": 0.714, "file": "h_no1_heami_fast_snr10.wav", "said": "아니야"}
+{"text": "안녕", "logprob": -0.499, "nospeech": 0.088, "sec": 0.732, "file": "h_no1_heami_fast_snr3.wav", "said": "아니야"}
+{"text": "아니야.", "logprob": -0.72, "nospeech": 0.067, "sec": 0.758, "file": "h_no1_sunhi_clean.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.683, "nospeech": 0.122, "sec": 0.716, "file": "h_no1_sunhi_snr10.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.722, "nospeech": 0.204, "sec": 0.734, "file": "h_no1_sunhi_snr3.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.828, "nospeech": 0.07, "sec": 0.746, "file": "h_no1_injoon_clean.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.816, "nospeech": 0.082, "sec": 0.737, "file": "h_no1_injoon_snr10.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.754, "nospeech": 0.116, "sec": 0.729, "file": "h_no1_injoon_snr3.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.776, "nospeech": 0.049, "sec": 0.729, "file": "h_no1_hyunsu_clean.wav", "said": "아니야"}
+{"text": "아니야", "logprob": -0.763, "nospeech": 0.165, "sec": 0.74, "file": "h_no1_hyunsu_snr10.wav", "said": "아니야"}
+{"text": "아냐", "logprob": -0.936, "nospeech": 0.218, "sec": 0.783, "file": "h_no1_hyunsu_snr3.wav", "said": "아니야"}
+{"text": "치솔", "logprob": -0.512, "nospeech": 0.085, "sec": 0.759, "file": "h_no2_heami_clean.wav", "said": "취소"}
+{"text": "치즈홀", "logprob": -0.492, "nospeech": 0.15, "sec": 0.766, "file": "h_no2_heami_snr10.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.793, "nospeech": 0.309, "sec": 0.774, "file": "h_no2_heami_snr3.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.471, "nospeech": 0.076, "sec": 0.775, "file": "h_no2_heami_fast_clean.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.565, "nospeech": 0.169, "sec": 0.768, "file": "h_no2_heami_fast_snr10.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.547, "nospeech": 0.147, "sec": 0.759, "file": "h_no2_heami_fast_snr3.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.699, "nospeech": 0.086, "sec": 0.78, "file": "h_no2_sunhi_clean.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.584, "nospeech": 0.123, "sec": 0.775, "file": "h_no2_sunhi_snr10.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.568, "nospeech": 0.149, "sec": 0.777, "file": "h_no2_sunhi_snr3.wav", "said": "취소"}
+{"text": "취소", "logprob": -0.496, "nospeech": 0.126, "sec": 0.742, "file": "h_no2_injoon_clean.wav", "said": "취소"}
+{"text": "취소", "logprob": -0.567, "nospeech": 0.2, "sec": 0.755, "file": "h_no2_injoon_snr10.wav", "said": "취소"}
+{"text": "취소", "logprob": -0.583, "nospeech": 0.208, "sec": 0.786, "file": "h_no2_injoon_snr3.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.613, "nospeech": 0.167, "sec": 0.761, "file": "h_no2_hyunsu_clean.wav", "said": "취소"}
+{"text": "치솔", "logprob": -0.751, "nospeech": 0.161, "sec": 0.768, "file": "h_no2_hyunsu_snr10.wav", "said": "취소"}
+{"text": "치즈옷", "logprob": -0.726, "nospeech": 0.143, "sec": 0.805, "file": "h_no2_hyunsu_snr3.wav", "said": "취소"}
+{"text": "두번째 배이로 가", "logprob": -0.65, "nospeech": 0.092, "sec": 0.843, "file": "h_dock1_heami_clean.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째 브이로그", "logprob": -0.602, "nospeech": 0.179, "sec": 0.911, "file": "h_dock1_heami_snr10.wav", "said": "두 번째 베이로 가"}
+{"text": "두 번째 회의로 가!", "logprob": -0.493, "nospeech": 0.211, "sec": 0.923, "file": "h_dock1_heami_snr3.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째 베이로각", "logprob": -0.607, "nospeech": 0.128, "sec": 0.901, "file": "h_dock1_heami_fast_clean.wav", "said": "두 번째 베이로 가"}
+{"text": "두 번째 브이로그", "logprob": -0.475, "nospeech": 0.145, "sec": 0.958, "file": "h_dock1_heami_fast_snr10.wav", "said": "두 번째 베이로 가"}
+{"text": "고맙습니다", "logprob": -0.923, "nospeech": 0.159, "sec": 0.91, "file": "h_dock1_heami_fast_snr3.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째 베이로가", "logprob": -0.632, "nospeech": 0.043, "sec": 0.825, "file": "h_dock1_sunhi_clean.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째 베이로가", "logprob": -0.427, "nospeech": 0.07, "sec": 0.833, "file": "h_dock1_sunhi_snr10.wav", "said": "두 번째 베이로 가"}
+{"text": "두 번째 베이로가", "logprob": -0.452, "nospeech": 0.096, "sec": 0.794, "file": "h_dock1_sunhi_snr3.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째 베이로가", "logprob": -0.489, "nospeech": 0.024, "sec": 0.849, "file": "h_dock1_injoon_clean.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째 베이로 가", "logprob": -0.438, "nospeech": 0.029, "sec": 0.83, "file": "h_dock1_injoon_snr10.wav", "said": "두 번째 베이로 가"}
+{"text": "두 번째 베이로 가", "logprob": -0.483, "nospeech": 0.027, "sec": 0.823, "file": "h_dock1_injoon_snr3.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째베이로 가", "logprob": -0.616, "nospeech": 0.048, "sec": 0.849, "file": "h_dock1_hyunsu_clean.wav", "said": "두 번째 베이로 가"}
+{"text": "두번째베이로 가", "logprob": -0.473, "nospeech": 0.071, "sec": 0.838, "file": "h_dock1_hyunsu_snr10.wav", "said": "두 번째 베이로 가"}
+{"text": "두 번째 베이로 가", "logprob": -0.394, "nospeech": 0.196, "sec": 0.82, "file": "h_dock1_hyunsu_snr3.wav", "said": "두 번째 베이로 가"}
+{"text": "서쪽 페이에 대해", "logprob": -0.492, "nospeech": 0.138, "sec": 0.817, "file": "h_dock2_heami_clean.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이짜", "logprob": -0.801, "nospeech": 0.27, "sec": 0.852, "file": "h_dock2_heami_snr10.wav", "said": "서쪽 베이에 대"}
+{"text": "저쪽 비닐에", "logprob": -1.176, "nospeech": 0.204, "sec": 0.827, "file": "h_dock2_heami_snr3.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 페이에 대해", "logprob": -0.464, "nospeech": 0.14, "sec": 0.815, "file": "h_dock2_heami_fast_clean.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 배유대", "logprob": -0.995, "nospeech": 0.08, "sec": 0.799, "file": "h_dock2_heami_fast_snr10.wav", "said": "서쪽 베이에 대"}
+{"text": "하쇼폐닉에", "logprob": -1.342, "nospeech": 0.319, "sec": 0.859, "file": "h_dock2_heami_fast_snr3.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이에 대해", "logprob": -0.542, "nospeech": 0.147, "sec": 0.777, "file": "h_dock2_sunhi_clean.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이에 대", "logprob": -0.712, "nospeech": 0.337, "sec": 0.786, "file": "h_dock2_sunhi_snr10.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이에 대", "logprob": -0.845, "nospeech": 0.38, "sec": 0.783, "file": "h_dock2_sunhi_snr3.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이에 대해", "logprob": -0.536, "nospeech": 0.165, "sec": 0.812, "file": "h_dock2_injoon_clean.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 배위에 대해", "logprob": -0.579, "nospeech": 0.192, "sec": 0.827, "file": "h_dock2_injoon_snr10.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베리에 대해", "logprob": -0.523, "nospeech": 0.206, "sec": 0.835, "file": "h_dock2_injoon_snr3.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이에 대", "logprob": -0.484, "nospeech": 0.14, "sec": 0.803, "file": "h_dock2_hyunsu_clean.wav", "said": "서쪽 베이에 대"}
+{"text": "서쪽 베이에 대", "logprob": -0.5, "nospeech": 0.194, "sec": 0.792, "file": "h_dock2_hyunsu_snr10.wav", "said": "서쪽 베이에 대"}
+{"text": "퍽쪽 대위에 대해", "logprob": -0.727, "nospeech": 0.357, "sec": 0.845, "file": "h_dock2_hyunsu_snr3.wav", "said": "서쪽 베이에 대"}
+{"text": "두 번 칸으로 도킹", "logprob": -0.368, "nospeech": 0.024, "sec": 0.852, "file": "h_dock3_heami_clean.wav", "said": "2번 칸으로 도킹"}
+{"text": "두 번 찬로 돋기", "logprob": -0.682, "nospeech": 0.278, "sec": 0.87, "file": "h_dock3_heami_snr10.wav", "said": "2번 칸으로 도킹"}
+{"text": "또 번 찬로 좋지", "logprob": -0.749, "nospeech": 0.279, "sec": 0.894, "file": "h_dock3_heami_snr3.wav", "said": "2번 칸으로 도킹"}
+{"text": "두번 칸으로 독인", "logprob": -0.473, "nospeech": 0.032, "sec": 0.87, "file": "h_dock3_heami_fast_clean.wav", "said": "2번 칸으로 도킹"}
+{"text": "두 번 찬로 돕기", "logprob": -0.603, "nospeech": 0.245, "sec": 0.875, "file": "h_dock3_heami_fast_snr10.wav", "said": "2번 칸으로 도킹"}
+{"text": "또 번째로 좋지.", "logprob": -0.968, "nospeech": 0.174, "sec": 0.862, "file": "h_dock3_heami_fast_snr3.wav", "said": "2번 칸으로 도킹"}
+{"text": "2번 칸으로 도킹", "logprob": -0.359, "nospeech": 0.016, "sec": 0.903, "file": "h_dock3_sunhi_clean.wav", "said": "2번 칸으로 도킹"}
+{"text": "2번 칸으로 도킹", "logprob": -0.333, "nospeech": 0.049, "sec": 0.941, "file": "h_dock3_sunhi_snr10.wav", "said": "2번 칸으로 도킹"}
+{"text": "이번 칸으로 도킹", "logprob": -0.552, "nospeech": 0.095, "sec": 0.943, "file": "h_dock3_sunhi_snr3.wav", "said": "2번 칸으로 도킹"}
+{"text": "이 벙칸으로 도킹", "logprob": -0.393, "nospeech": 0.058, "sec": 1.005, "file": "h_dock3_injoon_clean.wav", "said": "2번 칸으로 도킹"}
+{"text": "이 벙칸으로 도킹", "logprob": -0.274, "nospeech": 0.061, "sec": 0.943, "file": "h_dock3_injoon_snr10.wav", "said": "2번 칸으로 도킹"}
+{"text": "이 벙칸으로 도킹", "logprob": -0.315, "nospeech": 0.19, "sec": 0.915, "file": "h_dock3_injoon_snr3.wav", "said": "2번 칸으로 도킹"}
+{"text": "이 벙칸으로 도킹", "logprob": -0.356, "nospeech": 0.063, "sec": 0.843, "file": "h_dock3_hyunsu_clean.wav", "said": "2번 칸으로 도킹"}
+{"text": "이 벙칸으로 도킹", "logprob": -0.303, "nospeech": 0.111, "sec": 0.846, "file": "h_dock3_hyunsu_snr10.wav", "said": "2번 칸으로 도킹"}
+{"text": "이 벙칸으로 도킹", "logprob": -0.474, "nospeech": 0.244, "sec": 0.851, "file": "h_dock3_hyunsu_snr3.wav", "said": "2번 칸으로 도킹"}
+{"text": "초록원 베이로 도킹해", "logprob": -0.344, "nospeech": 0.052, "sec": 0.92, "file": "h_dock4_heami_clean.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록원 베이로 도킹해", "logprob": -0.52, "nospeech": 0.206, "sec": 0.863, "file": "h_dock4_heami_snr10.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록원 게이로 좋던데", "logprob": -0.662, "nospeech": 0.237, "sec": 0.846, "file": "h_dock4_heami_snr3.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록원 페이로 도킹해", "logprob": -0.3, "nospeech": 0.111, "sec": 0.838, "file": "h_dock4_heami_fast_clean.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록번 대의로 도키네", "logprob": -0.732, "nospeech": 0.16, "sec": 0.857, "file": "h_dock4_heami_fast_snr10.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "프로편티로 끝냈습니다.", "logprob": -1.0, "nospeech": 0.133, "sec": 0.864, "file": "h_dock4_heami_fast_snr3.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록원 베이로 도킹해", "logprob": -0.382, "nospeech": 0.029, "sec": 0.873, "file": "h_dock4_sunhi_clean.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록원 데이로 도킹해", "logprob": -0.462, "nospeech": 0.07, "sec": 0.887, "file": "h_dock4_sunhi_snr10.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 원데이로 도키네", "logprob": -0.599, "nospeech": 0.166, "sec": 0.856, "file": "h_dock4_sunhi_snr3.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 원베이로 도킹해.", "logprob": -0.395, "nospeech": 0.154, "sec": 0.896, "file": "h_dock4_injoon_clean.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 원베이로 도킹해", "logprob": -0.383, "nospeech": 0.027, "sec": 0.959, "file": "h_dock4_injoon_snr10.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 원베이로 도킹해", "logprob": -0.426, "nospeech": 0.049, "sec": 0.919, "file": "h_dock4_injoon_snr3.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록원 베이로 도킹해", "logprob": -0.444, "nospeech": 0.151, "sec": 0.891, "file": "h_dock4_hyunsu_clean.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 권 베이로 도킹해", "logprob": -0.428, "nospeech": 0.062, "sec": 0.92, "file": "h_dock4_hyunsu_snr10.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 원 베이로 도킹해", "logprob": -0.495, "nospeech": 0.058, "sec": 0.874, "file": "h_dock4_hyunsu_snr3.wav", "said": "초록 원 베이로 도킹해"}
+{"text": "초록 부표만 돌아.", "logprob": -0.404, "nospeech": 0.026, "sec": 0.827, "file": "h_loi1_heami_clean.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 놀아.", "logprob": -0.495, "nospeech": 0.153, "sec": 0.869, "file": "h_loi1_heami_snr10.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부투만두라", "logprob": -0.694, "nospeech": 0.174, "sec": 0.892, "file": "h_loi1_heami_snr3.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 도락.", "logprob": -0.414, "nospeech": 0.047, "sec": 0.893, "file": "h_loi1_heami_fast_clean.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 고큐만두락", "logprob": -0.542, "nospeech": 0.133, "sec": 0.847, "file": "h_loi1_heami_fast_snr10.wav", "said": "초록 부표만 돌아"}
+{"text": "주로 붙으면 돌아", "logprob": -0.768, "nospeech": 0.194, "sec": 0.851, "file": "h_loi1_heami_fast_snr3.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아?", "logprob": -0.418, "nospeech": 0.047, "sec": 0.892, "file": "h_loi1_sunhi_clean.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아.", "logprob": -0.527, "nospeech": 0.105, "sec": 0.85, "file": "h_loi1_sunhi_snr10.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아.", "logprob": -0.59, "nospeech": 0.159, "sec": 0.869, "file": "h_loi1_sunhi_snr3.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아.", "logprob": -0.424, "nospeech": 0.067, "sec": 0.888, "file": "h_loi1_injoon_clean.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아", "logprob": -0.347, "nospeech": 0.066, "sec": 0.909, "file": "h_loi1_injoon_snr10.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 보라", "logprob": -0.301, "nospeech": 0.061, "sec": 0.951, "file": "h_loi1_injoon_snr3.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아.", "logprob": -0.432, "nospeech": 0.112, "sec": 0.92, "file": "h_loi1_hyunsu_clean.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아", "logprob": -0.315, "nospeech": 0.06, "sec": 0.912, "file": "h_loi1_hyunsu_snr10.wav", "said": "초록 부표만 돌아"}
+{"text": "초록 부표만 돌아", "logprob": -0.351, "nospeech": 0.089, "sec": 0.895, "file": "h_loi1_hyunsu_snr3.wav", "said": "초록 부표만 돌아"}
+{"text": "부표 전부 시계 방향으로 돌아.", "logprob": -0.468, "nospeech": 0.124, "sec": 0.982, "file": "h_loi2_heami_clean.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전부 식의 방향으로 돌아", "logprob": -0.557, "nospeech": 0.046, "sec": 0.893, "file": "h_loi2_heami_snr10.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "목표 전부 치기 반향으로 돌아.", "logprob": -0.648, "nospeech": 0.142, "sec": 0.895, "file": "h_loi2_heami_snr3.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전보시기 방향으로 돌아.", "logprob": -0.464, "nospeech": 0.154, "sec": 0.864, "file": "h_loi2_heami_fast_clean.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "보표 전 보시기 방향으로 돌아.", "logprob": -0.663, "nospeech": 0.149, "sec": 0.846, "file": "h_loi2_heami_fast_snr10.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "목표 전부 시기 감상으로 돌아.", "logprob": -0.781, "nospeech": 0.142, "sec": 0.866, "file": "h_loi2_heami_fast_snr3.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전부 시계 방향으로 돌아.", "logprob": -0.303, "nospeech": 0.058, "sec": 0.9, "file": "h_loi2_sunhi_clean.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "9표 전부 시계 방향으로 돌아", "logprob": -0.348, "nospeech": 0.045, "sec": 0.898, "file": "h_loi2_sunhi_snr10.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "9초 전부 시계 방향으로 돌아.", "logprob": -0.328, "nospeech": 0.072, "sec": 0.905, "file": "h_loi2_sunhi_snr3.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전부 시계 방향으로 돌아.", "logprob": -0.275, "nospeech": 0.11, "sec": 0.942, "file": "h_loi2_injoon_clean.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전부 시계 방향으로 돌아.", "logprob": -0.377, "nospeech": 0.075, "sec": 0.913, "file": "h_loi2_injoon_snr10.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "목표 전부 시계 방향으로 돌아", "logprob": -0.488, "nospeech": 0.088, "sec": 0.888, "file": "h_loi2_injoon_snr3.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전부 시계 방향으로 돌아.", "logprob": -0.316, "nospeech": 0.186, "sec": 0.94, "file": "h_loi2_hyunsu_clean.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "부표 전부 시계 방향으로 돌아", "logprob": -0.395, "nospeech": 0.091, "sec": 0.904, "file": "h_loi2_hyunsu_snr10.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "목표 전부 시계 방향으로 돌아.", "logprob": -0.502, "nospeech": 0.076, "sec": 0.9, "file": "h_loi2_hyunsu_snr3.wav", "said": "부표 전부 시계방향으로 돌아"}
+{"text": "빨간 빼고 돌아", "logprob": -0.346, "nospeech": 0.096, "sec": 0.797, "file": "h_loi3_heami_clean.wav", "said": "빨강 빼고 돌아"}
+{"text": "알건 들고 돌아", "logprob": -0.677, "nospeech": 0.236, "sec": 0.842, "file": "h_loi3_heami_snr10.wav", "said": "빨강 빼고 돌아"}
+{"text": "알건 일곱이다.", "logprob": -0.635, "nospeech": 0.212, "sec": 0.818, "file": "h_loi3_heami_snr3.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨간 빼고 돌아", "logprob": -0.334, "nospeech": 0.075, "sec": 0.798, "file": "h_loi3_heami_fast_clean.wav", "said": "빨강 빼고 돌아"}
+{"text": "알건 들고 돌아", "logprob": -0.585, "nospeech": 0.193, "sec": 0.784, "file": "h_loi3_heami_fast_snr10.wav", "said": "빨강 빼고 돌아"}
+{"text": "MBC 뉴스 아이전입니다.", "logprob": -0.939, "nospeech": 0.057, "sec": 0.82, "file": "h_loi3_heami_fast_snr3.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨강 빼고 돌아", "logprob": -0.326, "nospeech": 0.069, "sec": 0.798, "file": "h_loi3_sunhi_clean.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨간 빼고 돌아", "logprob": -0.393, "nospeech": 0.118, "sec": 0.874, "file": "h_loi3_sunhi_snr10.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨간 빼고 돌아", "logprob": -0.426, "nospeech": 0.08, "sec": 0.862, "file": "h_loi3_sunhi_snr3.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨강 빼고 돌아.", "logprob": -0.478, "nospeech": 0.078, "sec": 0.873, "file": "h_loi3_injoon_clean.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨강 빼고 돌아", "logprob": -0.497, "nospeech": 0.047, "sec": 0.823, "file": "h_loi3_injoon_snr10.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨간 빼고 돌아", "logprob": -0.524, "nospeech": 0.042, "sec": 0.889, "file": "h_loi3_injoon_snr3.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨강 빼고 돌아.", "logprob": -0.446, "nospeech": 0.047, "sec": 0.862, "file": "h_loi3_hyunsu_clean.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨강 빼고 돌아", "logprob": -0.396, "nospeech": 0.036, "sec": 0.859, "file": "h_loi3_hyunsu_snr10.wav", "said": "빨강 빼고 돌아"}
+{"text": "빨강 빼고 돌아", "logprob": -0.621, "nospeech": 0.078, "sec": 0.886, "file": "h_loi3_hyunsu_snr3.wav", "said": "빨강 빼고 돌아"}
+{"text": "지금 몇 시야?", "logprob": -0.517, "nospeech": 0.046, "sec": 0.852, "file": "h_neg1_heami_clean.wav", "said": "지금 몇 시야?"}
+{"text": "지금 역시야", "logprob": -0.634, "nospeech": 0.037, "sec": 0.831, "file": "h_neg1_heami_snr10.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.658, "nospeech": 0.051, "sec": 0.814, "file": "h_neg1_heami_snr3.wav", "said": "지금 몇 시야?"}
+{"text": "지금 멱시야", "logprob": -0.543, "nospeech": 0.046, "sec": 0.822, "file": "h_neg1_heami_fast_clean.wav", "said": "지금 몇 시야?"}
+{"text": "지금 역시야", "logprob": -0.43, "nospeech": 0.041, "sec": 0.808, "file": "h_neg1_heami_fast_snr10.wav", "said": "지금 몇 시야?"}
+{"text": "지금 이업시다", "logprob": -0.645, "nospeech": 0.04, "sec": 0.84, "file": "h_neg1_heami_fast_snr3.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇 시야?", "logprob": -0.481, "nospeech": 0.022, "sec": 0.829, "file": "h_neg1_sunhi_clean.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.426, "nospeech": 0.037, "sec": 0.849, "file": "h_neg1_sunhi_snr10.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.418, "nospeech": 0.036, "sec": 0.818, "file": "h_neg1_sunhi_snr3.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇 시야?", "logprob": -0.547, "nospeech": 0.026, "sec": 0.82, "file": "h_neg1_injoon_clean.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.415, "nospeech": 0.021, "sec": 0.8, "file": "h_neg1_injoon_snr10.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.439, "nospeech": 0.032, "sec": 0.803, "file": "h_neg1_injoon_snr3.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇 시야?", "logprob": -0.506, "nospeech": 0.043, "sec": 0.766, "file": "h_neg1_hyunsu_clean.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.446, "nospeech": 0.094, "sec": 0.758, "file": "h_neg1_hyunsu_snr10.wav", "said": "지금 몇 시야?"}
+{"text": "지금 몇시야?", "logprob": -0.461, "nospeech": 0.088, "sec": 0.785, "file": "h_neg1_hyunsu_snr3.wav", "said": "지금 몇 시야?"}
+{"text": "속도가 좀 느리네.", "logprob": -0.341, "nospeech": 0.013, "sec": 0.819, "file": "h_neg2_heami_clean.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 늦네", "logprob": -0.431, "nospeech": 0.039, "sec": 0.848, "file": "h_neg2_heami_snr10.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 늘네", "logprob": -0.619, "nospeech": 0.155, "sec": 0.815, "file": "h_neg2_heami_snr3.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.279, "nospeech": 0.033, "sec": 0.813, "file": "h_neg2_heami_fast_clean.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좋은던데", "logprob": -0.485, "nospeech": 0.063, "sec": 0.795, "file": "h_neg2_heami_fast_snr10.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좋은던데", "logprob": -0.536, "nospeech": 0.11, "sec": 0.784, "file": "h_neg2_heami_fast_snr3.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네.", "logprob": -0.428, "nospeech": 0.025, "sec": 0.859, "file": "h_neg2_sunhi_clean.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네.", "logprob": -0.406, "nospeech": 0.074, "sec": 0.829, "file": "h_neg2_sunhi_snr10.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.324, "nospeech": 0.047, "sec": 0.828, "file": "h_neg2_sunhi_snr3.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.358, "nospeech": 0.21, "sec": 0.815, "file": "h_neg2_injoon_clean.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.321, "nospeech": 0.082, "sec": 0.815, "file": "h_neg2_injoon_snr10.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.325, "nospeech": 0.215, "sec": 0.815, "file": "h_neg2_injoon_snr3.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.418, "nospeech": 0.044, "sec": 0.853, "file": "h_neg2_hyunsu_clean.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네", "logprob": -0.361, "nospeech": 0.053, "sec": 0.817, "file": "h_neg2_hyunsu_snr10.wav", "said": "속도가 좀 느리네"}
+{"text": "속도가 좀 느리네요", "logprob": -0.405, "nospeech": 0.129, "sec": 0.813, "file": "h_neg2_hyunsu_snr3.wav", "said": "속도가 좀 느리네"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.437, "nospeech": 0.031, "sec": 0.838, "file": "h_neg3_heami_clean.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 목표 보인다.", "logprob": -0.614, "nospeech": 0.029, "sec": 0.847, "file": "h_neg3_heami_snr10.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 구표구입니다", "logprob": -0.652, "nospeech": 0.099, "sec": 0.871, "file": "h_neg3_heami_snr3.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 보표 보인다", "logprob": -0.304, "nospeech": 0.138, "sec": 0.868, "file": "h_neg3_heami_fast_clean.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 구표 보인다.", "logprob": -0.494, "nospeech": 0.054, "sec": 0.873, "file": "h_neg3_heami_fast_snr10.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 곳도 봅니다.", "logprob": -0.458, "nospeech": 0.154, "sec": 0.882, "file": "h_neg3_heami_fast_snr3.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.36, "nospeech": 0.014, "sec": 0.882, "file": "h_neg3_sunhi_clean.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.442, "nospeech": 0.075, "sec": 0.905, "file": "h_neg3_sunhi_snr10.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 구표 보인다.", "logprob": -0.38, "nospeech": 0.099, "sec": 0.914, "file": "h_neg3_sunhi_snr3.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.305, "nospeech": 0.055, "sec": 0.928, "file": "h_neg3_injoon_clean.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.419, "nospeech": 0.075, "sec": 0.967, "file": "h_neg3_injoon_snr10.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 보표 보입니다.", "logprob": -0.506, "nospeech": 0.073, "sec": 0.977, "file": "h_neg3_injoon_snr3.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.372, "nospeech": 0.027, "sec": 0.993, "file": "h_neg3_hyunsu_clean.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.356, "nospeech": 0.031, "sec": 0.954, "file": "h_neg3_hyunsu_snr10.wav", "said": "저기 노란 부표 보인다"}
+{"text": "저기 노란 부표 보인다.", "logprob": -0.41, "nospeech": 0.017, "sec": 0.92, "file": "h_neg3_hyunsu_snr3.wav", "said": "저기 노란 부표 보인다"}
+{"text": "도킹 잘했네", "logprob": -0.497, "nospeech": 0.037, "sec": 0.809, "file": "h_neg4_heami_clean.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.597, "nospeech": 0.139, "sec": 0.793, "file": "h_neg4_heami_snr10.wav", "said": "도킹 잘 했네"}
+{"text": "또 편안해 보네", "logprob": -1.147, "nospeech": 0.277, "sec": 0.79, "file": "h_neg4_heami_snr3.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.706, "nospeech": 0.048, "sec": 0.795, "file": "h_neg4_heami_fast_clean.wav", "said": "도킹 잘 했네"}
+{"text": "또 긴 잘 지내", "logprob": -0.723, "nospeech": 0.201, "sec": 0.773, "file": "h_neg4_heami_fast_snr10.wav", "said": "도킹 잘 했네"}
+{"text": "높은 살구맥", "logprob": -0.839, "nospeech": 0.292, "sec": 0.806, "file": "h_neg4_heami_fast_snr3.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네?", "logprob": -0.441, "nospeech": 0.026, "sec": 0.815, "file": "h_neg4_sunhi_clean.wav", "said": "도킹 잘 했네"}
+{"text": "도핑 잘했네", "logprob": -0.407, "nospeech": 0.046, "sec": 0.78, "file": "h_neg4_sunhi_snr10.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네?", "logprob": -0.441, "nospeech": 0.18, "sec": 0.818, "file": "h_neg4_sunhi_snr3.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.436, "nospeech": 0.039, "sec": 0.791, "file": "h_neg4_injoon_clean.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.351, "nospeech": 0.025, "sec": 0.793, "file": "h_neg4_injoon_snr10.wav", "said": "도킹 잘 했네"}
+{"text": "보킹 잘했네", "logprob": -0.397, "nospeech": 0.049, "sec": 0.838, "file": "h_neg4_injoon_snr3.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.501, "nospeech": 0.014, "sec": 0.798, "file": "h_neg4_hyunsu_clean.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.335, "nospeech": 0.029, "sec": 0.8, "file": "h_neg4_hyunsu_snr10.wav", "said": "도킹 잘 했네"}
+{"text": "도킹 잘했네", "logprob": -0.351, "nospeech": 0.056, "sec": 0.769, "file": "h_neg4_hyunsu_snr3.wav", "said": "도킹 잘 했네"}
+{"text": "출발선은 어디야?", "logprob": -0.398, "nospeech": 0.058, "sec": 0.82, "file": "h_neg5_heami_clean.wav", "said": "출발선은 어디야?"}
+{"text": "출발사는 어디야?", "logprob": -1.059, "nospeech": 0.146, "sec": 0.84, "file": "h_neg5_heami_snr10.wav", "said": "출발선은 어디야?"}
+{"text": "출발 상림到底야?", "logprob": -1.414, "nospeech": 0.225, "sec": 0.854, "file": "h_neg5_heami_snr3.wav", "said": "출발선은 어디야?"}
+{"text": "출발사는 어디야?", "logprob": -0.845, "nospeech": 0.112, "sec": 0.852, "file": "h_neg5_heami_fast_clean.wav", "said": "출발선은 어디야?"}
+{"text": "최회사님 고맙습니다", "logprob": -1.023, "nospeech": 0.253, "sec": 0.826, "file": "h_neg5_heami_fast_snr10.wav", "said": "출발선은 어디야?"}
+{"text": "출발하십시오.", "logprob": -1.11, "nospeech": 0.222, "sec": 0.821, "file": "h_neg5_heami_fast_snr3.wav", "said": "출발선은 어디야?"}
+{"text": "출발서는 어디야?", "logprob": -0.399, "nospeech": 0.007, "sec": 0.863, "file": "h_neg5_sunhi_clean.wav", "said": "출발선은 어디야?"}
+{"text": "출발선은 어디야?", "logprob": -0.319, "nospeech": 0.052, "sec": 0.852, "file": "h_neg5_sunhi_snr10.wav", "said": "출발선은 어디야?"}
+{"text": "출발선은 어디야?", "logprob": -0.356, "nospeech": 0.055, "sec": 0.87, "file": "h_neg5_sunhi_snr3.wav", "said": "출발선은 어디야?"}
+{"text": "출발서는 어디야?", "logprob": -0.403, "nospeech": 0.143, "sec": 0.894, "file": "h_neg5_injoon_clean.wav", "said": "출발선은 어디야?"}
+{"text": "출발서는 어디야?", "logprob": -0.365, "nospeech": 0.051, "sec": 0.882, "file": "h_neg5_injoon_snr10.wav", "said": "출발선은 어디야?"}
+{"text": "출발선은 어디야?", "logprob": -0.26, "nospeech": 0.046, "sec": 0.877, "file": "h_neg5_injoon_snr3.wav", "said": "출발선은 어디야?"}
+{"text": "출발선은 어디야?", "logprob": -0.506, "nospeech": 0.062, "sec": 0.861, "file": "h_neg5_hyunsu_clean.wav", "said": "출발선은 어디야?"}
+{"text": "출발선은 어디야?", "logprob": -0.454, "nospeech": 0.049, "sec": 0.87, "file": "h_neg5_hyunsu_snr10.wav", "said": "출발선은 어디야?"}
+{"text": "출발선은 어디야", "logprob": -0.374, "nospeech": 0.086, "sec": 0.835, "file": "h_neg5_hyunsu_snr3.wav", "said": "출발선은 어디야?"}
+{"text": "고맙습니다.", "logprob": -0.933, "nospeech": 0.899, "sec": 0.855, "file": "noise_0.wav", "said": ""}
+{"text": "고맙습니다!", "logprob": -0.927, "nospeech": 0.867, "sec": 0.88, "file": "noise_1.wav", "said": ""}
+{"text": "고맙습니다.", "logprob": -0.914, "nospeech": 0.919, "sec": 0.857, "file": "noise_2.wav", "said": ""}
+{"text": "아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아 아", "logprob": -0.132, "nospeech": 0.93, "sec": 4.219, "file": "noise_3.wav", "said": ""}
+{"text": "", "logprob": -9.0, "nospeech": 1.0, "sec": 0.795, "file": "noise_4.wav", "said": ""}
+{"text": "", "logprob": -9.0, "nospeech": 1.0, "sec": 0.79, "file": "noise_5.wav", "said": ""}
+{"text": "필리핀 정복에 사용된 미국 제국주의의 전쟁 비용은 필리핀인 자신", "logprob": -0.342, "nospeech": 0.698, "sec": 1.192, "file": "fleurs_1642.wav", "said": "필리핀 정복에 사용된 미국 제국주의의 전쟁 비용은 필리핀인 자신들에 의해 지급되었다."}
+{"text": "경찰은 시체가 하루 정도 있었던 것으로 보인다고 말했습니다.", "logprob": -0.307, "nospeech": 0.045, "sec": 0.958, "file": "fleurs_1656.wav", "said": "경찰은 시체가 하루 정도 있었던 것으로 보인다고 말했습니다."}
+{"text": "쿠루거 국립공원은 남아프리카의 북동쪽에 위치하여 동쪽으로는 모잠비크", "logprob": -0.324, "nospeech": 0.52, "sec": 1.277, "file": "fleurs_1617.wav", "said": "크루거 국립공원(KNP)은 남아프리카의 북동쪽에 위치하여 동쪽으로는 모잠비크, 북쪽으로는 짐바브웨 국경을 따라 형성되어 있으며, 남쪽으로는 크로커다일 강을 경계로 하고 있습니다."}
+{"text": "사파리는 아마도 아프리카에서 가장 멋진 광광 명소이며 많은 방문객에게 하이라이트가 될 것이다.", "logprob": -0.274, "nospeech": 0.07, "sec": 1.236, "file": "fleurs_1638.wav", "said": "사파리는 아마도 아프리카에서 가장 멋진 관광명소이며 많은 방문객에게 하이라이트가 될 것이다."}
+{"text": "대부분의 경우 해외 갭 이어 코스에 등록하면 실제로 고국에서 고등교육에 진학할 가능성을 높일 수", "logprob": -0.256, "nospeech": 0.537, "sec": 1.251, "file": "fleurs_1519.wav", "said": "대부분의 경우, 해외 갭 이어(gap-year) 코스에 등록하면 실제로 고국에서 고등 교육에 진학할 가능성을 높일 수 있습니다."}
+{"text": "이 조항들은 모든 주에서 만장 일치의 동의를 얻어야만 수정이 가능했으며", "logprob": -0.267, "nospeech": 0.365, "sec": 1.158, "file": "fleurs_1623.wav", "said": "이 조항들은 모든 주에서 만장일치의 동의를 얻어야만 수정이 가능했으며, 중앙 정부를 무시한 주 대표들은 대부분 회의에 불참석했습니다."}
+{"text": "포유리는 대륙으로부터의 먼 거리로 인해 갈라파보스의 1차 방식입니다.", "logprob": -0.469, "nospeech": 0.556, "sec": 1.144, "file": "fleurs_1605.wav", "said": "포유류는 대륙으로부터의 먼 거리로 인해 갈라파고스의 일차 방목 동물인 거대 거북이처럼 여행할 수 없었습니다."}
+{"text": "모을 박사는 일부 환자가 병원에서 질병에 감염되었을 수 있다고 생각하며 그중 적어도", "logprob": -0.264, "nospeech": 0.396, "sec": 1.23, "file": "fleurs_1564.wav", "said": "Moll 박사는 일부 환자가 병원에서 질병에 감염되었을 수 있다고 생각하며, 그중 적어도 2명은 건강한 병원 근로자였을 것으로 생각했습니다."}
+{"text": "1차 세계대전을 통해 전생의 참상과 만행을 겪은 국가들은 미래의", "logprob": -0.206, "nospeech": 0.653, "sec": 1.204, "file": "fleurs_1557.wav", "said": "1차 세계대전을 통해 전생의 참상과 만행을 겪은 국가들은 미래에 그러한 상황을 다시는 겪지 않기를 기도했습니다."}
+{"text": "부상자들이 병원으로 이송되고 싸움이 중단되자 약 40명의 수감자들은", "logprob": -0.255, "nospeech": 0.676, "sec": 1.233, "file": "fleurs_1514.wav", "said": "부상자들이 병원으로 이송되고 싸움이 중단되자, 약 40명의 수감자들은 교도소 마당에서 버티며 각자 유치장으로 돌아가길 거부했습니다."}
+{"text": "화요일에 베어 쓸어뜨릴 예정이었으나 긴급 법원의 쿠팡길로 구조되었다.", "logprob": -0.369, "nospeech": 0.229, "sec": 1.246, "file": "fleurs_1530.wav", "said": "화요일에 베어 쓰러뜨릴 예정이었으나 긴급 법원의 판결로 구조되었다."}
+{"text": "도표화된 분석 결과가 공개 웹사이트에 계시될 예정입니다.", "logprob": -0.256, "nospeech": 0.295, "sec": 1.075, "file": "fleurs_1552.wav", "said": "도표화된 분석 결과가 공개 웹사이트에 게시될 예정입니다."}
+{"text": "이제 과학적 데이터가 거대한 규모의 이 탄소경제는 지난 200만 년 동안 인류의 진화를 도왔던", "logprob": -0.158, "nospeech": 0.513, "sec": 1.314, "file": "fleurs_1616.wav", "said": "이제 과학적 데이터가 거대한 규모의 이 탄소 경제는 지난 이백만 년 동안 인류의 진화를 도왔던 안정적인 상태에서 생물권을 몰아냈음을 보여줍니다."}
+{"text": "과학의 주요 목적은 과학적 방법을 통해 세상이 어떻게 움직이는지 이해하는 것이다.", "logprob": -0.177, "nospeech": 0.35, "sec": 1.252, "file": "fleurs_1565.wav", "said": "과학의 주요 목적은 과학적 방법을 통해 세상이 어떻게 움직이는지 이해하는 것이다. 이 방식이 사실 대부분의 과학적 연구를 이끌어간다."}
+{"text": "크리스마스는 기독교에서 가장 중요한 큰 명절 중 하나로 예수님의 생일을 기념하는 명절이다.", "logprob": -0.145, "nospeech": 0.058, "sec": 1.309, "file": "fleurs_1553.wav", "said": "크리스마스는 기독교에서 가장 중요한 큰 명절 중 하나로 예수님의 생일을 기념하는 명절이다."}
+{"text": "기술은 가상 현장 학술에 도움을 줍니다. 학생들은 교실에 앉은 상태로", "logprob": -0.215, "nospeech": 0.252, "sec": 1.232, "file": "fleurs_1522.wav", "said": "기술은 가상 현장학습에 도움을 줍니다. 학생들은 교실에 앉은 상태로 박물관 전시품들을 볼 수 있고, 수족관을 구경할 수 있으며, 아름다운 예술 작품을 감상할 수 있습니다."}
+{"text": "여러 일반적인 형식은 이 가로세로 비율과 동일하거나 거의 비슷합니다.", "logprob": -0.25, "nospeech": 0.069, "sec": 1.124, "file": "fleurs_1533.wav", "said": "여러 일반적인 형식(예: APS 형식)은 이 가로 세로 비율과 동일하거나 거의 비슷합니다."}
+{"text": "원래 인구는 전혀 변동이 없었지만 여전히 전거 같은 적응이 필요합니다.", "logprob": -0.195, "nospeech": 0.092, "sec": 1.168, "file": "fleurs_1599.wav", "said": "원래 인구는 전혀 변동이 없었지만 여전히 전과 같은 적응이 필요합니다."}
+{"text": "코끼리나 기린처럼 일부 동물은 자동차에 가까이 접근하는 경향이 있습니다.", "logprob": -0.281, "nospeech": 0.442, "sec": 1.253, "file": "fleurs_1594.wav", "said": "코끼리나 기린처럼 일부 동물은 자동차에 가까이 접근하는 경향이 있으며 표준 장비를 이용하여 잘 관찰할 수 있습니다."}
+{"text": "거베질린 프랑스의 왕 루이 16세, 마리 앙투아네트 영왕 그리고 그들의 두 어린아이들", "logprob": -0.364, "nospeech": 0.388, "sec": 1.497, "file": "fleurs_1637.wav", "said": "겁에 질린 프랑스의 왕 루이 16세, 마리 앙투아네트 여왕 그리고 그들의 두 어린아이들 (11살 마리 테레즈 그리고 4살 루이 샤를) 그리고 왕의 여동생인 엘리자베스 공주, 1789년 10월 6일에 여성노동자 집단에 의해 베르사유에서 파리로 강제추방되었다."}
+{"text": "로빈 오타파가 인잉 최고점을 기록했다 4.11개와 6.2개로 41툴구만의 70", "logprob": -0.42, "nospeech": 0.55, "sec": 1.431, "file": "fleurs_1609.wav", "said": "로빈 우타파(Robin Uthappa)가 이닝 최고점을 기록했다. 4점 11개와 6점 2개로 41 투구만에 70 런을 쳐 이닝 최고점을 기록했다."}
+{"text": "그녀의 첫 번째 경기는 활간 경기였는데 1회전에서 결승선을 통과하지 못했습니다.", "logprob": -0.3, "nospeech": 0.3, "sec": 1.22, "file": "fleurs_1586.wav", "said": "그녀의 첫 번째 경기는 활강 경기였는데, 1회전에서 결승선을 통과하지 못했습니다. 116명의 선수 중 36명이 그 경기에서 같은 결과를 얻었습니다."}
+{"text": "mpws와 australia 스포츠 슈터협회의 파트너십으로 스포츠 슈터협회의 사냥 프로그램을", "logprob": -0.307, "nospeech": 0.585, "sec": 1.29, "file": "fleurs_1653.wav", "said": "NPWS와 '오스트레일리아 스포츠 슈터 협회'의 파트너쉽으로 '스포츠 슈터 협회'의 사냥 프로그램에 따라 자격을 갖춘 자원봉사자를 모집했다."}
+{"text": "그것의 만연한 힘은 왕에서 평민의 일회는 모든 사람들에게 영향을 미칩니다.", "logprob": -0.303, "nospeech": 0.097, "sec": 1.12, "file": "fleurs_1645.wav", "said": "그것의 만연한 힘은 왕에서 평민에 이르는 모든 사람에게 영향을 미칩니다."}
+{"text": "AI 연구는 기계가 지는적 행동을 요구하는 작업을 자동화화하는 연구를 포함합니다.", "logprob": -0.197, "nospeech": 0.047, "sec": 1.182, "file": "fleurs_1517.wav", "said": "AI 연구는 기계가 지능적 행동을 요구하는 작업을 자동화하는 연구를 포함합니다."}
+{"text": "우주에 있는 위성은 신호를 받고 나서 거의 즉각적으로 반사에 내려보낸다.", "logprob": -0.211, "nospeech": 0.163, "sec": 1.141, "file": "fleurs_1521.wav", "said": "우주에 있는 위성은 신호를 받고 나서 거의 즉각적으로 반사해 내려보낸다."}
+{"text": "기뱃불교는 부처님의 가르침을 기반으로 하지만 대승불교의 사랑에 관여입니다.", "logprob": -0.343, "nospeech": 0.565, "sec": 1.226, "file": "fleurs_1595.wav", "said": "티벳 불교는 부처님의 가르침을 기반으로 하지만, 대승불교의 사랑의 관념 및 인도 요가의 많은 기술을 바탕으로 확장되었습니다."}
+{"text": "그는 NSA로서 1978년 캠프 대비드 아코드", "logprob": -0.45, "nospeech": 0.609, "sec": 1.0, "file": "fleurs_1604.wav", "said": "그는 NSA로서 1978년 캠프 데이비드 어코드, 1970년대 후반에 미국과 중국의 관계 정상화, 1979년 이란 인질 위기로 이어진 이란 혁명, 1979년 소련의 아프가니스탄 침공과 같은 세계 문제를 외교적으로 다루는 일에서 카터 대통령을 보좌하였습니다."}
+{"text": "곤충은 곤충에서 날 수 있었던 첫번째 동물입니다. 곤충의 비행 능력은 더 쉽게 적을 피하고 더 효율", "logprob": -0.301, "nospeech": 0.303, "sec": 1.322, "file": "fleurs_1544.wav", "said": "곤충은 공중에서 날 수 있었던 첫 번째 동물입니다. 곤충의 비행 능력은 더 쉽게 적을 피하고 더 효율적으로 음식과 짝을 찾는 데 도움을 주었습니다."}
+{"text": "내륙수로는 휴일을 보내기용으로 좋은 주제가 될 수 있습니다.", "logprob": -0.235, "nospeech": 0.034, "sec": 1.069, "file": "fleurs_1624.wav", "said": "내륙 수로는 휴일을 보내기용으로 좋은 주제가 될 수 있습니다."}

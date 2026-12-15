@@ -14,6 +14,9 @@ addpath(here, fullfile(here, 'simulink'), fullfile(here, 'tools'));
 Ts      = 0.05;          % 제어·통신 주기 [s] (20 Hz — GPS 가 약 20 Hz)
 T_end   = 900;           % 최대 실행 시간 [s] (규정 제한시간 15 분)
 T_wait  = 3.0;           % 센서가 들어온 뒤 출발까지 기다리는 시간 [s]
+%  음성 명령 (voice.sh → /tp/cmd/run  Vector3 x = 1 출발·재개, 2 정지)
+%    정지 : 어느 구간이든 그 자리 · 그 선수각으로 위치유지, 임무 시계도 멈춤.  재개 : 멈춘 상태에서 이어 감
+if ~exist('START_MODE', 'var'), START_MODE = 0; end   % 0 = T_wait 뒤 바로 출발, 1 = "출발" 명령을 기다림
 
 %% 2. 월드 원점 (요구조건 7-6 절)
 lat0 = 35.1862095;   lon0 = 128.5665903;
@@ -54,6 +57,7 @@ SEARCH_NEC = [28.0 -31.0 1;
 SEARCH_R     = 5.0;               % 선회 반경 [m]
 SEARCH_LOOK  = 11.0;              % 색을 확인하는 거리 [m]
 SEARCH_ANGLE = 2*pi + 0.35;       % 이만큼 돌면 1 회전 완료 [rad]
+ORBIT_CLR    = 4.0;               % 선회를 끝낼 때 다음 목표까지 직선이 이 부표를 비켜 갈 거리 [m] (Stateflow orbit_exit)
 %  부표 위치를 모르고 찾는 방식 (buoy_fusion_node.py 가 카메라·라이다로 위치를 낸다)
 SEARCH_MODE  = 1;                 % 0 = 위 SEARCH_NEC 좌표 사용, 1 = 구역만 알고 퓨전으로 찾음
 SEARCH_AREA  = [0 34 -64 -22];    % 탐색 구역 [북최소 북최대 동최소 동최대] — 이 밖의 색 물체는 버린다
@@ -84,6 +88,11 @@ LOS_LA   = 5.0;          % LOS 앞보기 거리 [m]
 GATE_CAM_GAIN = 0.3;     % 카메라 게이트 방위를 섞는 비율 (0 = 지도만, 1 = 카메라만)
 GATE_CAM_MAX  = deg2rad(15);    % 카메라와 지도가 이보다 어긋나면 카메라를 버린다
 K_LOITER = 0.6;          % 선회 벡터장 — 반경 오차 1 m 당 꺾는 각 [rad/m]
+%  부표 선회 학습 정책 (rl/ — PPO, 대리 모델에서 학습. Guidance/OrbitPol 블록이 0.2 s 마다 계산)
+%    정책이 [선수각 보정, 전후 속도, 횡 속도] 를 내고, 아래 5 장의 PD·PI 와 6 장의 배분이 그대로 추력을 만든다.
+%    부표에서 2.8 m 안이나 18 m 밖으로 나가면 그 선회의 남은 부분은 위 벡터장(고전)으로 넘긴다.
+if ~exist('ORBIT_CTRL', 'var'), ORBIT_CTRL = 1; end   % 1 = 학습 정책, 0 = 벡터장(고전)
+ORBIT_W = load(fullfile(here, 'simulink', 'orbit_policy.mat'), 'w');  ORBIT_W = ORBIT_W.w;   % rl/export_policy.py
 %  위치 바깥고리 (위치 오차 → 속도 명령)
 KP_POS   = 0.35;         % [1/s]
 V_POS_MAX  = 0.5;        % 위치유지 중 최대 속도 [m/s]

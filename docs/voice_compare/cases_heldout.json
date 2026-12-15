@@ -1,0 +1,29 @@
+{
+  "_note": "규칙 v2 검증용 — 첫 시험(cases.json)과 겹치지 않는 새 문장. v2 규칙을 만든 뒤에 적었고, 이 결과를 보고 규칙을 고치지 않는다.",
+  "cases": [
+    {"id": "h_start1", "group": "출발·정지·재개", "text": "자, 출발합시다", "expect": {"intent": "start"}},
+    {"id": "h_start2", "group": "출발·정지·재개", "text": "시작", "expect": {"intent": "start"}},
+    {"id": "h_stop1", "group": "출발·정지·재개", "text": "정지, 정지!", "expect": {"intent": "stop"}},
+    {"id": "h_stop2", "group": "출발·정지·재개", "text": "멈춰 멈춰", "expect": {"intent": "stop"}},
+    {"id": "h_stop3", "group": "출발·정지·재개", "text": "당장 중지해", "expect": {"intent": "stop"}},
+    {"id": "h_res1", "group": "출발·정지·재개", "text": "다시 출발해", "expect": {"intent": "resume"}},
+    {"id": "h_res2", "group": "출발·정지·재개", "text": "계속 진행해", "expect": {"intent": "resume"}},
+    {"id": "h_yes1", "group": "확인·취소", "text": "예", "expect": {"intent": "yes"}},
+    {"id": "h_yes2", "group": "확인·취소", "text": "네, 실행해", "expect": {"intent": "yes"}},
+    {"id": "h_yes3", "group": "확인·취소", "text": "좋아", "expect": {"intent": "yes"}},
+    {"id": "h_no1", "group": "확인·취소", "text": "아니야", "expect": {"intent": "no"}},
+    {"id": "h_no2", "group": "확인·취소", "text": "취소", "expect": {"intent": "no"}},
+    {"id": "h_dock1", "group": "목표 변경", "text": "두 번째 베이로 가", "expect": {"intent": "dock", "bay": 2}},
+    {"id": "h_dock2", "group": "목표 변경", "text": "서쪽 베이에 대", "expect": {"intent": "dock", "bay": 1}},
+    {"id": "h_dock3", "group": "목표 변경", "text": "2번 칸으로 도킹", "expect": {"intent": "dock", "bay": 2}},
+    {"id": "h_dock4", "group": "목표 변경", "text": "초록 원 베이로 도킹해", "expect": {"intent": "dock", "color": 2, "shape": 2}},
+    {"id": "h_loi1", "group": "목표 변경", "text": "초록 부표만 돌아", "expect": {"intent": "loiter", "sel": 2, "cw": 2}},
+    {"id": "h_loi2", "group": "목표 변경", "text": "부표 전부 시계방향으로 돌아", "expect": {"intent": "loiter", "sel": 7, "cw": 7}},
+    {"id": "h_loi3", "group": "목표 변경", "text": "빨강 빼고 돌아", "expect": {"intent": "loiter", "sel": 6, "cw": 2}},
+    {"id": "h_neg1", "group": "명령 아님", "text": "지금 몇 시야?", "expect": null},
+    {"id": "h_neg2", "group": "명령 아님", "text": "속도가 좀 느리네", "expect": null},
+    {"id": "h_neg3", "group": "명령 아님", "text": "저기 노란 부표 보인다", "expect": null},
+    {"id": "h_neg4", "group": "명령 아님", "text": "도킹 잘 했네", "expect": null},
+    {"id": "h_neg5", "group": "명령 아님", "text": "출발선은 어디야?", "expect": null}
+  ]
+}

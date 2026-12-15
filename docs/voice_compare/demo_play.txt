@@ -1,0 +1,31 @@
+# 음성 데모 재생 목록 — bash voice.sh --play docs/voice_compare/demo_play.txt
+#   MATLAB 에서  START_MODE = 1; run_trial   (출발을 음성으로 기다림)
+#   한 줄 = 'wait <미션 상태>' · 'sleep <초>' · 음성 파일 (이 목록 기준 상대 경로)
+#   음성은 tools/make_voice_set.py 로 만든 합성 음성 (Heami · edge-tts), 일부는 배 잡음 SNR 10 dB
+wait Wait
+sleep 4
+demo/start2_heami_clean.wav
+# "출발해" → 되물음
+demo/yes1_sunhi_snr10.wav
+# "네" → 출발
+wait WP1Go
+demo/stop2_injoon_snr10.wav
+# "배 멈춰" → 바로 정지 (그 자리 위치유지, 임무 시계 멈춤)
+sleep 12
+demo/noise_4.wav
+# 큰 잡음만 → 무시해야 함
+demo/res1_heami_snr10.wav
+# "다시 가" → 되물음
+demo/yes3_hyunsu_clean.wav
+# "그래, 보내" → 재개
+sleep 3
+demo/neg1_sunhi_snr10.wav
+# "오늘 바람 많이 부네" → 명령 아님, 무시
+demo/dock2_sunhi_snr10.wav
+# "가운데 베이로 대" → 되물음
+demo/yes2_heami_clean.wav
+# "응" → 도킹 목표 2 번 베이
+demo/loi1_injoon_clean.wav
+# "부표 세 개 다 돌아" → 되물음
+demo/yes1_heami_clean.wav
+# "네" → 세 부표 규정 방향
