@@ -306,7 +306,7 @@ Target radius 5 m; contact = within 2.5 m of the buoy; the steady error is measu
 | [run_20261214_225154](docs/results/run_20261214_225154_track.png) | RL | new | finished | **449.7 s** |
 | [run_20261214_231047](docs/results/run_20261214_231047_track.png) | RL | new | not finished: the pose stopped updating at the dock at 98 s | – |
 
-In the last run (and in docking of run_20261214_214819) position, heading and speed stay exactly constant from the dock alignment on, so the simulator's pose stopped, before any orbit; the policy is not active there. We have not found the cause. Heading RMS (D4) of the finished new-rule runs: RL 8.6° and 7.7°, classical 7.2°.
+In the last run (and in docking of run_20261214_214819) position, heading and speed stay exactly constant from the dock alignment on, so the simulator's pose stopped, before any orbit; the policy is not active there. We have not found the cause. Heading RMS (D4) of the finished new-rule runs: RL 8.6° and 7.2°, classical 7.7°.
 
 Limits: the model has no waves or wind (neither has this world); 3 RL runs with the new exit rule; v2's safety term and the exit rule were both added after seeing failures.
 
@@ -792,7 +792,7 @@ v1 은 접촉 벌점만 있어 너무 가까이 돌았다 (시험 배의 0.4~1.8
 | [run_20261214_225154](docs/results/run_20261214_225154_track.png) | RL | 새 조건 | 완주 | **449.7 s** |
 | [run_20261214_231047](docs/results/run_20261214_231047_track.png) | RL | 새 조건 | 못 마침: 도킹 98 s 부터 위치가 갱신되지 않음 | – |
 
-마지막 주행 (그리고 run_20261214_214819 의 도킹) 은 도킹 정렬부터 위치·선수각·속도가 소수점까지 그대로다. 시뮬레이터의 위치가 멈춘 것이고, 선회 전이라 정책은 동작하지 않는 구간이다. 원인은 아직 못 찾았다. 새 조건으로 완주한 주행의 선수각 RMS (D4): RL 8.6° · 7.7°, 고전 7.2°.
+마지막 주행 (그리고 run_20261214_214819 의 도킹) 은 도킹 정렬부터 위치·선수각·속도가 소수점까지 그대로다. 시뮬레이터의 위치가 멈춘 것이고, 선회 전이라 정책은 동작하지 않는 구간이다. 원인은 아직 못 찾았다. 새 조건으로 완주한 주행의 선수각 RMS (D4): RL 8.6° · 7.2°, 고전 7.7°.
 
 한계: 모델에 파도·바람이 없다 (이 월드에도 없음). 새 조건의 RL 주행은 3 회. v2 의 안전 항과 빠져나오기 조건은 둘 다 실패를 보고 더한 것이다.
 
